@@ -223,15 +223,35 @@ function CheckoutForm({ state }: { state: CheckoutState }) {
 
             <div className="grid gap-4 lg:grid-cols-2">
               <Field label="お名前" error={errors.receiverName?.message}>
-                <Input autoComplete="name" placeholder="山田 太郎" readOnly={readOnly} className={inputClass} {...register('receiverName')} />
+                <Input
+                  autoComplete="name"
+                  placeholder="山田 太郎"
+                  readOnly={readOnly}
+                  className={inputClass}
+                  {...register('receiverName')}
+                />
               </Field>
               <Field label="電話番号" error={errors.receiverPhone?.message}>
-                <Input type="tel" autoComplete="tel" placeholder="090-0000-0000" readOnly={readOnly} className={inputClass} {...register('receiverPhone')} />
+                <Input
+                  type="tel"
+                  autoComplete="tel"
+                  placeholder="090-0000-0000"
+                  readOnly={readOnly}
+                  className={inputClass}
+                  {...register('receiverPhone')}
+                />
               </Field>
             </div>
             <Field label="郵便番号" error={errors.zipcode?.message}>
               <div className="flex gap-2">
-                <Input inputMode="numeric" autoComplete="postal-code" placeholder="000-0000" readOnly={readOnly} className={inputClass} {...register('zipcode')} />
+                <Input
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  placeholder="000-0000"
+                  readOnly={readOnly}
+                  className={inputClass}
+                  {...register('zipcode')}
+                />
                 {!readOnly && (
                   <button
                     type="button"
@@ -246,10 +266,22 @@ function CheckoutForm({ state }: { state: CheckoutState }) {
             </Field>
             <div className="grid gap-4 lg:grid-cols-2">
               <Field label="住所（都道府県・市区町村）" error={errors.address?.message}>
-                <Input autoComplete="address-level2" placeholder="東京都〇〇区" readOnly={readOnly} className={inputClass} {...register('address')} />
+                <Input
+                  autoComplete="address-level2"
+                  placeholder="東京都〇〇区"
+                  readOnly={readOnly}
+                  className={inputClass}
+                  {...register('address')}
+                />
               </Field>
               <Field label="番地・建物名" error={errors.addressDetail?.message}>
-                <Input autoComplete="address-line2" placeholder="1-2-3 〇〇マンション 101" readOnly={readOnly} className={inputClass} {...register('addressDetail')} />
+                <Input
+                  autoComplete="address-line2"
+                  placeholder="1-2-3 〇〇マンション 101"
+                  readOnly={readOnly}
+                  className={inputClass}
+                  {...register('addressDetail')}
+                />
               </Field>
             </div>
           </form>
@@ -261,8 +293,14 @@ function CheckoutForm({ state }: { state: CheckoutState }) {
                 const kind = vegeKindOf(l.categoryName)
                 return (
                   <li key={l.key} className="flex items-center gap-3 text-sm">
-                    <span className={`grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl ${VEGE_BG[kind]}`}>
-                      {l.thumbnailUrl ? <img src={l.thumbnailUrl} alt="" className="size-full object-cover" /> : <VegeIcon kind={kind} size={32} />}
+                    <span
+                      className={`grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl ${VEGE_BG[kind]}`}
+                    >
+                      {l.thumbnailUrl ? (
+                        <img src={l.thumbnailUrl} alt="" className="size-full object-cover" />
+                      ) : (
+                        <VegeIcon kind={kind} size={32} />
+                      )}
                     </span>
                     <span className="flex-1">
                       {l.name} {formatWeight(l.weightGram)} × {l.quantity}

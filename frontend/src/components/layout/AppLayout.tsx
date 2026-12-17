@@ -8,7 +8,10 @@ import { useAuth } from '@/stores/auth'
 
 function Logo({ small }: { small?: boolean }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-1.5 font-round font-extrabold tracking-wider whitespace-nowrap">
+    <Link
+      to="/"
+      className="flex shrink-0 items-center gap-1.5 font-round font-extrabold tracking-wider whitespace-nowrap"
+    >
       <VegeIcon kind="potato" size={small ? 22 : 26} />
       <span className={small ? 'text-sm' : 'text-lg'}>ベジカリ</span>
     </Link>
@@ -41,7 +44,7 @@ function SearchBox() {
   }
 
   return (
-    <form onSubmit={onSubmit} role="search" className="relative w-full min-w-0 max-w-sm">
+    <form onSubmit={onSubmit} role="search" className="relative w-full max-w-sm min-w-0">
       <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-soft" />
       <input
         key={params.get('q') ?? ''}
@@ -121,7 +124,9 @@ function MobileTabBar() {
         <NavLink key={to} to={to} end={end} className="flex flex-col items-center gap-1 py-2 text-[11px] font-medium">
           {({ isActive }) => (
             <>
-              <span className={`relative grid h-7 w-11 place-items-center rounded-full ${isActive ? 'bg-leaf text-leaf-dark' : ''}`}>
+              <span
+                className={`relative grid h-7 w-11 place-items-center rounded-full ${isActive ? 'bg-leaf text-leaf-dark' : ''}`}
+              >
                 <Icon className="size-4.5" />
                 {to === '/cart' && <CartBadge className="absolute -top-1 right-1" />}
               </span>
@@ -160,7 +165,9 @@ export function AppLayout({ tabBar = true }: { tabBar?: boolean }) {
     <div className="flex min-h-dvh flex-col">
       <PcHeader />
       <MobileHeader />
-      <main className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10 ${tabBar ? 'pb-24 md:pb-10' : ''}`}>
+      <main
+        className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6 md:py-8 lg:px-8 lg:py-10 ${tabBar ? 'pb-24 md:pb-10' : ''}`}
+      >
         <Outlet />
       </main>
       <Footer />

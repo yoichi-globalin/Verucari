@@ -86,7 +86,17 @@ function DiscountToggle({ checked, onChange }: { checked: boolean; onChange: () 
 }
 
 /** 모바일: 조건 칩을 누르면 아래에서 올라오는 시트 */
-function FilterSheet({ title, onClose, children, total }: { title: string; onClose: () => void; children: ReactNode; total?: number }) {
+function FilterSheet({
+  title,
+  onClose,
+  children,
+  total,
+}: {
+  title: string
+  onClose: () => void
+  children: ReactNode
+  total?: number
+}) {
   return (
     <div className="fixed inset-0 z-30 md:hidden" role="dialog" aria-modal="true" aria-label={title}>
       <button type="button" aria-label="閉じる" className="absolute inset-0 bg-ink/30" onClick={onClose} />
@@ -113,7 +123,11 @@ export function ProductListPage() {
   const filters = parseFilters(params)
   const [sheet, setSheet] = useState<MultiKey | null>(null)
 
-  const { data: categories = [] } = useQuery({ queryKey: ['categories'], queryFn: fetchCategories, staleTime: Infinity })
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: fetchCategories,
+    staleTime: Infinity,
+  })
 
   const products = useInfiniteQuery({
     queryKey: ['products', filters],
@@ -127,7 +141,12 @@ export function ProductListPage() {
   const total = products.data?.pages[0]?.totalElements
 
   const groups: Group[] = [
-    { key: 'categoryId', title: '品目', short: '品目', options: categories.map((c) => ({ value: String(c.id), label: c.name })) },
+    {
+      key: 'categoryId',
+      title: '品目',
+      short: '品目',
+      options: categories.map((c) => ({ value: String(c.id), label: c.name })),
+    },
     { key: 'reason', title: '規格外の理由', short: '理由', options: REASONS },
     { key: 'harvest', title: '収穫日', short: '収穫日', options: HARVESTS },
   ]
@@ -146,8 +165,10 @@ export function ProductListPage() {
     })
   const toggleDiscount = () =>
     update((next) => (filters.discounted ? next.delete('discounted') : next.set('discounted', 'true')))
-  const setSort = (sort: ProductSort) => update((next) => (sort === 'LATEST' ? next.delete('sort') : next.set('sort', sort)))
-  const clearFilters = () => update((next) => ['categoryId', 'reason', 'harvest', 'discounted'].forEach((k) => next.delete(k)))
+  const setSort = (sort: ProductSort) =>
+    update((next) => (sort === 'LATEST' ? next.delete('sort') : next.set('sort', sort)))
+  const clearFilters = () =>
+    update((next) => ['categoryId', 'reason', 'harvest', 'discounted'].forEach((k) => next.delete(k)))
   const onSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const q = new FormData(e.currentTarget).get('q')?.toString().trim()
@@ -155,10 +176,10 @@ export function ProductListPage() {
   }
 
   const selectedOf = (key: MultiKey) => params.getAll(key)
-  const hasFilter =
-    filters.categoryId.length + filters.reason.length + filters.harvest.length > 0 || filters.discounted
+  const hasFilter = filters.categoryId.length + filters.reason.length + filters.harvest.length > 0 || filters.discounted
 
-  const singleCategory = filters.categoryId.length === 1 ? categories.find((c) => c.id === filters.categoryId[0]) : undefined
+  const singleCategory =
+    filters.categoryId.length === 1 ? categories.find((c) => c.id === filters.categoryId[0]) : undefined
   const heading = filters.keyword
     ? `「${filters.keyword}」の検索結果`
     : singleCategory
@@ -297,7 +318,11 @@ export function ProductListPage() {
               </ul>
               {products.hasNextPage && (
                 <div className="mt-10 flex justify-center">
-                  <Button variant="outline" disabled={products.isFetchingNextPage} onClick={() => products.fetchNextPage()}>
+                  <Button
+                    variant="outline"
+                    disabled={products.isFetchingNextPage}
+                    onClick={() => products.fetchNextPage()}
+                  >
                     {products.isFetchingNextPage ? '読み込み中…' : 'もっと見る'}
                   </Button>
                 </div>

@@ -123,7 +123,14 @@ function sellerOrdersOf(sellerId: number): SellerOrder[] {
         address: o.address,
         addressDetail: o.addressDetail,
         items: items.map(({ id, productId, name, categoryName, weightGram, price, quantity, thumbnailUrl }) => ({
-          id, productId, name, categoryName, weightGram, price, quantity, thumbnailUrl,
+          id,
+          productId,
+          name,
+          categoryName,
+          weightGram,
+          price,
+          quantity,
+          thumbnailUrl,
         })),
       },
     ]
@@ -332,22 +339,25 @@ export const handlers = [
 
   /* ---------- 리뷰 ---------- */
 
-  http.get<{ sellerId: string }, never, Page<Review>>(`${BASE}/sellers/:sellerId/reviews`, async ({ params, request }) => {
-    const q = new URL(request.url).searchParams
-    const page = Number(q.get('page') ?? 0)
-    const size = Number(q.get('size') ?? 10)
-    const list = visibleReviewsOf(Number(params.sellerId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    const totalPages = Math.ceil(list.length / size)
-    await delay(250)
-    return HttpResponse.json({
-      content: list.slice(page * size, page * size + size).map(toReview),
-      totalElements: list.length,
-      totalPages,
-      number: page,
-      size,
-      last: page >= totalPages - 1,
-    })
-  }),
+  http.get<{ sellerId: string }, never, Page<Review>>(
+    `${BASE}/sellers/:sellerId/reviews`,
+    async ({ params, request }) => {
+      const q = new URL(request.url).searchParams
+      const page = Number(q.get('page') ?? 0)
+      const size = Number(q.get('size') ?? 10)
+      const list = visibleReviewsOf(Number(params.sellerId)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      const totalPages = Math.ceil(list.length / size)
+      await delay(250)
+      return HttpResponse.json({
+        content: list.slice(page * size, page * size + size).map(toReview),
+        totalElements: list.length,
+        totalPages,
+        number: page,
+        size,
+        last: page >= totalPages - 1,
+      })
+    },
+  ),
 
   /** multipart: request(JSON) + images(파일 0~5장). 목업은 사진을 blob: 주소로만 보관한다 (새로고침하면 사라짐). */
   http.post<NoParams, never, CreateReviewResponse | ApiError>(`${BASE}/reviews`, async ({ request }) => {
@@ -373,7 +383,8 @@ export const handlers = [
     if (!Number.isInteger(body.rating) || body.rating < 1 || body.rating > 5) {
       return error(400, 'INVALID_RATING', '評価は1〜5で選んでください。')
     }
-    if (content.length < 1 || content.length > 500) return error(400, 'INVALID_CONTENT', 'レビュー内容は1〜500文字です。')
+    if (content.length < 1 || content.length > 500)
+      return error(400, 'INVALID_CONTENT', 'レビュー内容は1〜500文字です。')
     if (images.length > MAX_IMAGES) return error(400, 'TOO_MANY_IMAGES', `写真は${MAX_IMAGES}枚までです。`)
     const bad = images.map(imageProblem).find(Boolean)
     if (bad) return error(400, 'INVALID_IMAGE', bad)
@@ -468,22 +479,25 @@ export const handlers = [
     return new HttpResponse(null, { status: 201 })
   }),
 
-  http.patch<{ cartItemId: string }, { quantity: number }>(`${BASE}/cart/items/:cartItemId`, async ({ params, request }) => {
-    const { user, response } = cartOwner(request)
-    if (!user) return response
-    const { quantity } = await request.json()
-    const carts = loadCarts()
-    const row = carts[user.id]?.find((r) => r.id === Number(params.cartItemId))
-    if (!row) return error(404, 'CART_ITEM_NOT_FOUND', 'カートの商品が見つかりませんでした。')
-    const product = findProduct(row.productId)
-    if (!product || quantity < 1 || quantity > product.stock) {
-      return error(409, 'CART_STOCK_EXCEEDED', `在庫が足りません（残り${product?.stock ?? 0}点）。`)
-    }
-    row.quantity = quantity
-    saveCarts(carts)
-    await delay(200)
-    return new HttpResponse(null, { status: 204 })
-  }),
+  http.patch<{ cartItemId: string }, { quantity: number }>(
+    `${BASE}/cart/items/:cartItemId`,
+    async ({ params, request }) => {
+      const { user, response } = cartOwner(request)
+      if (!user) return response
+      const { quantity } = await request.json()
+      const carts = loadCarts()
+      const row = carts[user.id]?.find((r) => r.id === Number(params.cartItemId))
+      if (!row) return error(404, 'CART_ITEM_NOT_FOUND', 'カートの商品が見つかりませんでした。')
+      const product = findProduct(row.productId)
+      if (!product || quantity < 1 || quantity > product.stock) {
+        return error(409, 'CART_STOCK_EXCEEDED', `在庫が足りません（残り${product?.stock ?? 0}点）。`)
+      }
+      row.quantity = quantity
+      saveCarts(carts)
+      await delay(200)
+      return new HttpResponse(null, { status: 204 })
+    },
+  ),
 
   http.delete<{ cartItemId: string }>(`${BASE}/cart/items/:cartItemId`, async ({ params, request }) => {
     const { user, response } = cartOwner(request)
@@ -572,25 +586,28 @@ export const handlers = [
     })
   }),
 
-  http.patch<{ orderId: string }, never, ApiError | null>(`${BASE}/orders/:orderId/cancel`, async ({ params, request }) => {
-    const user = userFromAuth(request)
-    if (!user) return unauthorized()
-    await delay(400)
-    const orders = loadOrders()
-    const order = orders.find((o) => o.id === Number(params.orderId) && o.memberId === user.id)
-    if (!order) return error(404, 'ORDER_NOT_FOUND', '注文が見つかりませんでした。')
-    if (order.status !== 'ORDERED') {
-      return error(409, 'ORDER_NOT_CANCELABLE', '発送準備に入った注文はキャンセルできません。')
-    }
-    order.status = 'CANCELED'
-    // 실제 서버: 상태 변경과 재고 복구를 한 트랜잭션으로
-    order.items.forEach((item) => {
-      const product = products.find((p) => p.id === item.productId)
-      if (product) product.stock += item.quantity
-    })
-    saveOrders(orders)
-    return new HttpResponse(null, { status: 204 })
-  }),
+  http.patch<{ orderId: string }, never, ApiError | null>(
+    `${BASE}/orders/:orderId/cancel`,
+    async ({ params, request }) => {
+      const user = userFromAuth(request)
+      if (!user) return unauthorized()
+      await delay(400)
+      const orders = loadOrders()
+      const order = orders.find((o) => o.id === Number(params.orderId) && o.memberId === user.id)
+      if (!order) return error(404, 'ORDER_NOT_FOUND', '注文が見つかりませんでした。')
+      if (order.status !== 'ORDERED') {
+        return error(409, 'ORDER_NOT_CANCELABLE', '発送準備に入った注文はキャンセルできません。')
+      }
+      order.status = 'CANCELED'
+      // 실제 서버: 상태 변경과 재고 복구를 한 트랜잭션으로
+      order.items.forEach((item) => {
+        const product = products.find((p) => p.id === item.productId)
+        if (product) product.stock += item.quantity
+      })
+      saveOrders(orders)
+      return new HttpResponse(null, { status: 204 })
+    },
+  ),
 
   http.delete<NoParams, never, ApiError | null>(`${BASE}/members/me`, async ({ request }) => {
     const user = userFromAuth(request)
@@ -601,15 +618,18 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 
-  http.get<{ orderId: string }, never, OrderDetail | ApiError>(`${BASE}/orders/:orderId`, async ({ params, request }) => {
-    const user = userFromAuth(request)
-    if (!user) return unauthorized()
-    await delay(250)
-    const order = loadOrders().find((o) => o.id === Number(params.orderId) && o.memberId === user.id)
-    if (!order) return error(404, 'ORDER_NOT_FOUND', '注文が見つかりませんでした。')
-    const { memberId: _m, ...detail } = order
-    return HttpResponse.json(detail)
-  }),
+  http.get<{ orderId: string }, never, OrderDetail | ApiError>(
+    `${BASE}/orders/:orderId`,
+    async ({ params, request }) => {
+      const user = userFromAuth(request)
+      if (!user) return unauthorized()
+      await delay(250)
+      const order = loadOrders().find((o) => o.id === Number(params.orderId) && o.memberId === user.id)
+      if (!order) return error(404, 'ORDER_NOT_FOUND', '注文が見つかりませんでした。')
+      const { memberId: _m, ...detail } = order
+      return HttpResponse.json(detail)
+    },
+  ),
 
   http.get<NoParams, never, RescueStats | ApiError>(`${BASE}/members/me/rescue`, async ({ request }) => {
     const user = userFromAuth(request)
@@ -667,41 +687,44 @@ export const handlers = [
     return HttpResponse.json({ productId: product.id }, { status: 201 })
   }),
 
-  http.patch<{ productId: string }, never, ApiError | null>(`${BASE}/products/:productId`, async ({ params, request }) => {
-    const user = userFromAuth(request)
-    if (!user) return unauthorized()
-    const product = products.find((p) => p.id === Number(params.productId) && !p.hidden)
-    if (!product) return productNotFound()
-    if (product.sellerId !== user.id) return forbidden()
-    const parsed = await readProductForm(request)
-    if ('error' in parsed) return parsed.error
-    const { body, images } = parsed
-    const kept = (body.keepImageUrls ?? []).filter((url) => product.imageUrls.includes(url))
-    const problem = validateProduct(body, kept.length + images.length)
-    if (problem) return problem
-    await delay(600)
+  http.patch<{ productId: string }, never, ApiError | null>(
+    `${BASE}/products/:productId`,
+    async ({ params, request }) => {
+      const user = userFromAuth(request)
+      if (!user) return unauthorized()
+      const product = products.find((p) => p.id === Number(params.productId) && !p.hidden)
+      if (!product) return productNotFound()
+      if (product.sellerId !== user.id) return forbidden()
+      const parsed = await readProductForm(request)
+      if ('error' in parsed) return parsed.error
+      const { body, images } = parsed
+      const kept = (body.keepImageUrls ?? []).filter((url) => product.imageUrls.includes(url))
+      const problem = validateProduct(body, kept.length + images.length)
+      if (problem) return problem
+      await delay(600)
 
-    const category = categories.find((c) => c.id === body.categoryId)!
-    // 할인 중이면 같은 비율을 새 기본 가격에 적용한다 (실제 규칙은 서버가 날짜로 계산)
-    const ratio = product.originalPrice ? product.price / product.originalPrice : 1
-    const discounted = body.autoDiscount && ratio < 1
-    Object.assign(product, {
-      name: body.name.trim(),
-      categoryId: category.id,
-      categoryName: category.name,
-      reasons: body.reasons,
-      weightGram: body.weightGram,
-      price: discounted ? Math.round(body.basePrice * ratio) : body.basePrice,
-      originalPrice: discounted ? body.basePrice : null,
-      stock: body.stock,
-      autoDiscount: body.autoDiscount,
-      description: body.description.trim(),
-      reasonDescription: reasonDescriptionOf(body.reasons),
-      imageUrls: [...kept, ...images.map((f) => URL.createObjectURL(f))],
-    })
-    product.thumbnailUrl = product.imageUrls[0]
-    return new HttpResponse(null, { status: 204 })
-  }),
+      const category = categories.find((c) => c.id === body.categoryId)!
+      // 할인 중이면 같은 비율을 새 기본 가격에 적용한다 (실제 규칙은 서버가 날짜로 계산)
+      const ratio = product.originalPrice ? product.price / product.originalPrice : 1
+      const discounted = body.autoDiscount && ratio < 1
+      Object.assign(product, {
+        name: body.name.trim(),
+        categoryId: category.id,
+        categoryName: category.name,
+        reasons: body.reasons,
+        weightGram: body.weightGram,
+        price: discounted ? Math.round(body.basePrice * ratio) : body.basePrice,
+        originalPrice: discounted ? body.basePrice : null,
+        stock: body.stock,
+        autoDiscount: body.autoDiscount,
+        description: body.description.trim(),
+        reasonDescription: reasonDescriptionOf(body.reasons),
+        imageUrls: [...kept, ...images.map((f) => URL.createObjectURL(f))],
+      })
+      product.thumbnailUrl = product.imageUrls[0]
+      return new HttpResponse(null, { status: 204 })
+    },
+  ),
 
   http.patch<{ productId: string }, { status: ProductStatus }, ApiError | null>(
     `${BASE}/products/:productId/status`,
@@ -725,7 +748,10 @@ export const handlers = [
     if (user.role !== 'SELLER') return forbidden()
     await delay(300)
     return HttpResponse.json(
-      products.filter((p) => p.sellerId === user.id && !p.hidden).sort((a, b) => b.id - a.id).map(toSellerProduct),
+      products
+        .filter((p) => p.sellerId === user.id && !p.hidden)
+        .sort((a, b) => b.id - a.id)
+        .map(toSellerProduct),
     )
   }),
 

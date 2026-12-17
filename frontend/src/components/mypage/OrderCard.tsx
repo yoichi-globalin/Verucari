@@ -18,7 +18,9 @@ const STATUS_STYLE: Record<OrderStatus, string> = {
 
 export function OrderStatusBadge({ status }: { status: OrderStatus }) {
   return (
-    <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${STATUS_STYLE[status]}`}>
+    <span
+      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${STATUS_STYLE[status]}`}
+    >
       {ORDER_STATUS_LABEL[status]}
     </span>
   )

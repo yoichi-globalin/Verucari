@@ -14,13 +14,46 @@ import { TEST_ACCOUNT } from './testAccount'
  */
 export const MOCK_PASSWORD = 'vegecari1'
 
-const profile = (phone: string, zipcode: string, address: string, addressDetail: string) => ({ phone, zipcode, address, addressDetail })
+const profile = (phone: string, zipcode: string, address: string, addressDetail: string) => ({
+  phone,
+  zipcode,
+  address,
+  addressDetail,
+})
 
 export const users: (Me & { password: string })[] = [
-  { id: 1, email: 'buyer@example.com', name: '山田 太郎', role: 'USER', password: MOCK_PASSWORD, ...profile('090-1234-5678', '1500041', '東京都渋谷区神南', '1-2-3 ベジマンション 101') },
-  { id: 2, email: 'seller@example.com', name: '佐藤 花子', role: 'SELLER', password: MOCK_PASSWORD, ...profile('080-2345-6789', '2600013', '千葉県千葉市中央区中央', '4-5-6') },
-  { id: 3, email: 'admin@example.com', name: '管理者', role: 'ADMIN', password: MOCK_PASSWORD, ...profile('03-0000-0000', '1000001', '東京都千代田区千代田', '1-1') },
-  { id: 4, email: TEST_ACCOUNT.email, name: TEST_ACCOUNT.name, role: 'USER', password: TEST_ACCOUNT.password, ...profile('070-1111-2222', '1500041', '東京都渋谷区神南', '2-2-2') },
+  {
+    id: 1,
+    email: 'buyer@example.com',
+    name: '山田 太郎',
+    role: 'USER',
+    password: MOCK_PASSWORD,
+    ...profile('090-1234-5678', '1500041', '東京都渋谷区神南', '1-2-3 ベジマンション 101'),
+  },
+  {
+    id: 2,
+    email: 'seller@example.com',
+    name: '佐藤 花子',
+    role: 'SELLER',
+    password: MOCK_PASSWORD,
+    ...profile('080-2345-6789', '2600013', '千葉県千葉市中央区中央', '4-5-6'),
+  },
+  {
+    id: 3,
+    email: 'admin@example.com',
+    name: '管理者',
+    role: 'ADMIN',
+    password: MOCK_PASSWORD,
+    ...profile('03-0000-0000', '1000001', '東京都千代田区千代田', '1-1'),
+  },
+  {
+    id: 4,
+    email: TEST_ACCOUNT.email,
+    name: TEST_ACCOUNT.name,
+    role: 'USER',
+    password: TEST_ACCOUNT.password,
+    ...profile('070-1111-2222', '1500041', '東京都渋谷区神南', '2-2-2'),
+  },
 ]
 
 export const categories: Category[] = ['じゃがいも', 'にんじん', 'きゅうり', 'トマト', '玉ねぎ', '大根'].map(
@@ -52,7 +85,16 @@ const REASON_TEXT: Record<ReasonCode, string> = {
   OTHER: '見た目の理由で出荷できませんでした。',
 }
 
-type Row = [name: string, category: string, gram: number, price: number, original: number | null, daysAgo: number | null, reasons: ReasonCode[], stock: number]
+type Row = [
+  name: string,
+  category: string,
+  gram: number,
+  price: number,
+  original: number | null,
+  daysAgo: number | null,
+  reasons: ReasonCode[],
+  stock: number,
+]
 
 // daysAgo: null = 注文後に収穫
 const rows: Row[] = [
@@ -134,7 +176,14 @@ export interface MockReview extends Review {
   hidden: boolean
 }
 
-const reviewRows: [sellerId: number, memberId: number, memberName: string, rating: number, content: string, daysAgo: number][] = [
+const reviewRows: [
+  sellerId: number,
+  memberId: number,
+  memberName: string,
+  rating: number,
+  content: string,
+  daysAgo: number,
+][] = [
   [2, 1, '購入者 山田', 5, '少し曲がっていますが味は普通のきゅうりと同じ。サラダでおいしくいただきました。', 7],
   [2, 4, '購入者 田中', 4, '量もたっぷりで新鮮でした。また買います。', 10],
   [2, 5, '購入者 鈴木', 5, '二股のにんじん、子どもが喜んでいました。甘くておいしいです。', 14],
@@ -144,17 +193,19 @@ const reviewRows: [sellerId: number, memberId: number, memberName: string, ratin
   [11, 8, '購入者 渡辺', 5, '色ムラがあっても味は濃くておいしかったです。', 3],
 ]
 
-export const reviews: MockReview[] = reviewRows.map(([sellerId, memberId, memberName, rating, content, daysAgo], i) => ({
-  id: i + 1,
-  sellerId,
-  memberId,
-  memberName,
-  rating,
-  content,
-  imageUrls: [],
-  createdAt: `${addDays(todayJst(), -daysAgo)}T10:00:00+09:00`,
-  hidden: false,
-}))
+export const reviews: MockReview[] = reviewRows.map(
+  ([sellerId, memberId, memberName, rating, content, daysAgo], i) => ({
+    id: i + 1,
+    sellerId,
+    memberId,
+    memberName,
+    rating,
+    content,
+    imageUrls: [],
+    createdAt: `${addDays(todayJst(), -daysAgo)}T10:00:00+09:00`,
+    hidden: false,
+  }),
+)
 
 /** 장바구니: 회원 id → 담긴 항목. 새로고침해도 남도록 localStorage에 저장한다. */
 const CART_KEY = 'vegecari-mock-cart'
@@ -192,7 +243,19 @@ export function nextOrderNumber(orders: MockOrder[], date: string) {
 
 /** 주문 한 건 만들기 (seed와 POST /orders 공용) */
 export function buildOrder(
-  base: Pick<MockOrder, 'id' | 'memberId' | 'orderNumber' | 'status' | 'orderedAt' | 'receiverName' | 'receiverPhone' | 'zipcode' | 'address' | 'addressDetail'>,
+  base: Pick<
+    MockOrder,
+    | 'id'
+    | 'memberId'
+    | 'orderNumber'
+    | 'status'
+    | 'orderedAt'
+    | 'receiverName'
+    | 'receiverPhone'
+    | 'zipcode'
+    | 'address'
+    | 'addressDetail'
+  >,
   lines: { product: MockProduct; quantity: number }[],
 ): MockOrder {
   const { subtotal, discount, shipping, total } = summarize(
@@ -232,10 +295,31 @@ function seedOrders(): MockOrder[] {
     addressDetail: buyer.addressDetail,
   }
   const seeds: [daysAgo: number, status: MockOrder['status'], lines: [string, number][]][] = [
-    [24, 'DELIVERED', [['ふぞろいじゃがいも', 2], ['小玉ねぎ', 3]]],
-    [13, 'DELIVERED', [['小さめトマト', 2], ['キズありにんじん', 2]]],
+    [
+      24,
+      'DELIVERED',
+      [
+        ['ふぞろいじゃがいも', 2],
+        ['小玉ねぎ', 3],
+      ],
+    ],
+    [
+      13,
+      'DELIVERED',
+      [
+        ['小さめトマト', 2],
+        ['キズありにんじん', 2],
+      ],
+    ],
     [8, 'SHIPPING', [['二股にんじん', 2]]],
-    [3, 'ORDERED', [['くねくねきゅうり', 2], ['大きすぎ大根', 1]]],
+    [
+      3,
+      'ORDERED',
+      [
+        ['くねくねきゅうり', 2],
+        ['大きすぎ大根', 1],
+      ],
+    ],
   ]
   const orders: MockOrder[] = []
   seeds.forEach(([daysAgo, status, lines], i) => {

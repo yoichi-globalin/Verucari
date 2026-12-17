@@ -86,7 +86,10 @@ export const router = createBrowserRouter([
           </RequireAuth>
         ),
       },
-      { path: '*', element: <ScreenPlaceholder no="404" title="ページが見つかりません" note="URLをご確認ください。" /> },
+      {
+        path: '*',
+        element: <ScreenPlaceholder no="404" title="ページが見つかりません" note="URLをご確認ください。" />,
+      },
     ],
   },
   {

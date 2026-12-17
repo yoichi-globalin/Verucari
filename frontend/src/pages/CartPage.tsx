@@ -79,7 +79,10 @@ function CartRow({
         disabled={soldOut}
         onChange={onCheck}
       />
-      <Link to={`/products/${item.productId}`} className={`grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl md:size-20 ${VEGE_BG[kind]}`}>
+      <Link
+        to={`/products/${item.productId}`}
+        className={`grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl md:size-20 ${VEGE_BG[kind]}`}
+      >
         {item.thumbnailUrl ? (
           <img src={item.thumbnailUrl} alt="" className="size-full object-cover" />
         ) : (
@@ -91,7 +94,12 @@ function CartRow({
           <Link to={`/products/${item.productId}`} className="flex-1 text-sm font-bold">
             {item.name} <span className="text-xs font-normal text-ink-soft">{formatWeight(item.weightGram)}</span>
           </Link>
-          <button type="button" aria-label={`${item.name}を削除`} onClick={onRemove} className="-m-1 p-1 text-ink-soft hover:text-sale">
+          <button
+            type="button"
+            aria-label={`${item.name}を削除`}
+            onClick={onRemove}
+            className="-m-1 p-1 text-ink-soft hover:text-sale"
+          >
             <Trash2 className="size-4" />
           </button>
         </div>
@@ -102,11 +110,21 @@ function CartRow({
           ))}
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <QuantityStepper value={item.quantity} max={Math.max(1, item.stock)} onChange={onQuantity} disabled={soldOut} />
-          <Price price={item.price * item.quantity} original={item.originalPrice ? item.originalPrice * item.quantity : undefined} />
+          <QuantityStepper
+            value={item.quantity}
+            max={Math.max(1, item.stock)}
+            onChange={onQuantity}
+            disabled={soldOut}
+          />
+          <Price
+            price={item.price * item.quantity}
+            original={item.originalPrice ? item.originalPrice * item.quantity : undefined}
+          />
         </div>
         {soldOut && <p className="mt-2 text-xs font-bold text-sale">売り切れのため注文できません</p>}
-        {overStock && <p className="mt-2 text-xs font-bold text-sale">在庫が残り{item.stock}点です。数量を減らしてください</p>}
+        {overStock && (
+          <p className="mt-2 text-xs font-bold text-sale">在庫が残り{item.stock}点です。数量を減らしてください</p>
+        )}
       </div>
     </li>
   )
@@ -170,7 +188,10 @@ export function CartPage() {
         <VegeIcon kind="potato" size={80} />
         <h1 className="text-lg font-extrabold">カートは空です</h1>
         <p className="text-xs text-ink-soft">規格外の野菜を救いに行きましょう。</p>
-        <Link to="/products" className="mt-2 inline-flex h-12 items-center rounded-full bg-brown px-8 text-sm font-bold text-white">
+        <Link
+          to="/products"
+          className="mt-2 inline-flex h-12 items-center rounded-full bg-brown px-8 text-sm font-bold text-white"
+        >
           商品を探す
         </Link>
       </div>
@@ -184,7 +205,13 @@ export function CartPage() {
       <div className="mt-4 grid gap-6 md:mt-6 md:grid-cols-[1fr_272px] md:items-start md:gap-6 lg:grid-cols-[1fr_320px] lg:gap-10">
         <section>
           <label className="flex items-center gap-3 border-b border-line pb-3 text-sm">
-            <input type="checkbox" className="size-5 accent-brown" checked={allChecked} onChange={toggleAll} disabled={selectable.length === 0} />
+            <input
+              type="checkbox"
+              className="size-5 accent-brown"
+              checked={allChecked}
+              onChange={toggleAll}
+              disabled={selectable.length === 0}
+            />
             すべて選択（{selected.length}/{items.length}）
           </label>
           <ul>
@@ -221,7 +248,11 @@ export function CartPage() {
             </div>
           </dl>
           <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:static">
-            <Button className="w-full shadow-lg md:shadow-none" disabled={selected.length === 0 || blocked} onClick={goCheckout}>
+            <Button
+              className="w-full shadow-lg md:shadow-none"
+              disabled={selected.length === 0 || blocked}
+              onClick={goCheckout}
+            >
               {selected.length === 0 ? '商品を選択してください' : `注文手続きへ（${yen(total)}）`}
             </Button>
           </div>

@@ -168,7 +168,11 @@ export function SignupPage() {
   return (
     <div className="mx-auto max-w-xl">
       <div className="mb-6 flex items-center gap-2">
-        <Link to={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'} aria-label="戻る" className="-ml-2 p-2 md:hidden">
+        <Link
+          to={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : '/login'}
+          aria-label="戻る"
+          className="-ml-2 p-2 md:hidden"
+        >
           <ChevronLeft className="size-5" />
         </Link>
         <div>
@@ -215,10 +219,20 @@ export function SignupPage() {
 
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="パスワード" error={errors.password?.message}>
-            <Input type="password" autoComplete="new-password" placeholder="8文字以上・英字と数字を含む" {...register('password')} />
+            <Input
+              type="password"
+              autoComplete="new-password"
+              placeholder="8文字以上・英字と数字を含む"
+              {...register('password')}
+            />
           </Field>
           <Field label="パスワード（確認）" error={errors.passwordConfirm?.message}>
-            <Input type="password" autoComplete="new-password" placeholder="もう一度入力" {...register('passwordConfirm')} />
+            <Input
+              type="password"
+              autoComplete="new-password"
+              placeholder="もう一度入力"
+              {...register('passwordConfirm')}
+            />
           </Field>
           <Field label="お名前" error={errors.name?.message}>
             <Input autoComplete="name" placeholder="山田 太郎" {...register('name')} />
