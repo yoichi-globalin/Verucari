@@ -1,0 +1,10 @@
+{
+  // 일본어 · 한국어 문자에 노란 박스가 쳐지지 않게 유니코드 강조를 끈다
+  // (폴더를 신뢰해야 적용된다. 제한 모드에서는 이 파일이 무시된다)
+  "editor.unicodeHighlight.ambiguousCharacters": false,
+  "editor.unicodeHighlight.invisibleCharacters": false,
+  "editor.unicodeHighlight.nonBasicASCII": false,
+  "editor.unicodeHighlight.includeComments": false,
+  "editor.unicodeHighlight.includeStrings": false,
+  "editor.unicodeHighlight.allowedLocales": { "ko": true, "ja": true }
+}

@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+/*
+ * 베지카리 디자인 토큰 (docs/ヨイチ＿vegecari＿화면설계.pdf 기준)
+ * 크림 배경 · 진한 갈색 버튼 · 연두 포인트 · 할인은 붉은색
+ */
+@theme {
+  --color-cream: #f9f8f3;
+  --color-beige: #f4ede1;
+  --color-line: #e8dfcc;
+
+  --color-brown: #5b3c22;
+  --color-brown-dark: #46301b;
+
+  --color-ink: #3b2a1c;
+  --color-ink-soft: #7a6652;
+
+  --color-leaf: #e6f1d4;
+  --color-leaf-dark: #4f7a2c;
+
+  --color-sale: #c2452d;
+  --color-sale-soft: #f8e3d8;
+
+  --font-sans: 'Noto Sans JP', system-ui, sans-serif;
+  --font-round: 'M PLUS Rounded 1c', 'Noto Sans JP', sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-round;
+  }
+}
