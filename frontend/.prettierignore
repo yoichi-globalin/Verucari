@@ -1,0 +1,7 @@
+# 빌드 결과물 · 의존성
+dist/
+node_modules/
+package-lock.json
+
+# 자동 생성 파일 (MSW가 만든 서비스 워커)
+public/mockServiceWorker.js
