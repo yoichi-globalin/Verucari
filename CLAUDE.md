@@ -61,6 +61,9 @@ npm run dev        # PowerShell에서 막히면 npm.cmd run dev
 - 작업은 `develop`에서 `feature/이슈번호-설명` 등으로 브랜치를 따서 하고, develop으로 PR (Squash 머지). main · develop에 직접 커밋하지 않는다.
 - 커밋 · PR 제목: `종류(범위): 한국어 설명` — 종류 feat/fix/refactor/style/test/docs/chore, 범위 fe/be.
 - API 요청 · 응답을 바꾸면 `frontend/README.md` 계약도 같은 PR에서 고친다.
+- 프론트 코드는 Prettier(`frontend/.prettierrc.json`: 세미콜론 없음, 작은따옴표, 120자, Tailwind 클래스 정렬)로 정리한다.
+  수정 후 `npm run format` → `npx tsc -b` → `npm run build`. CI도 `format:check`를 돌린다.
+- 커밋 템플릿: `.gitmessage` (`git config commit.template .gitmessage`).
 
 ## 백엔드와 정해야 할 것 (README에 자세히)
 
