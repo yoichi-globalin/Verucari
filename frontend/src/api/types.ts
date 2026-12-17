@@ -333,7 +333,16 @@ export interface SellerOrder {
   zipcode: string
   address: string
   addressDetail: string
-  items: { id: number; productId: number; name: string; categoryName: string; weightGram: number; price: number; quantity: number; thumbnailUrl: string | null }[]
+  items: {
+    id: number
+    productId: number
+    name: string
+    categoryName: string
+    weightGram: number
+    price: number
+    quantity: number
+    thumbnailUrl: string | null
+  }[]
 }
 
 /** GET /seller/summary — 화면 13 위쪽 숫자 */

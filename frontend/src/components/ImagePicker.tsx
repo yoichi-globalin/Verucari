@@ -59,7 +59,7 @@ export function ImagePicker({
       {existing.length + files.length < max && (
         <label
           htmlFor={inputId}
-          className={`grid size-20 cursor-pointer place-items-center rounded-2xl border border-dashed ${invalid ? 'border-sale' : 'border-leaf-dark/60'} bg-leaf text-leaf-dark hover:bg-leaf/70 focus-within:ring-2 focus-within:ring-brown`}
+          className={`grid size-20 cursor-pointer place-items-center rounded-2xl border border-dashed ${invalid ? 'border-sale' : 'border-leaf-dark/60'} bg-leaf text-leaf-dark focus-within:ring-2 focus-within:ring-brown hover:bg-leaf/70`}
         >
           <span className="flex flex-col items-center gap-1 text-[11px] font-bold">
             <Camera className="size-4" />
@@ -80,7 +80,9 @@ export function ImagePicker({
       {existing.map((url, i) => (
         <div key={url} className="relative size-20">
           <img src={url} alt={`${label} ${i + 1}枚目`} className="size-full rounded-2xl bg-beige object-cover" />
-          {i === 0 && <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[10px] text-white">表紙</span>}
+          {i === 0 && (
+            <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[10px] text-white">表紙</span>
+          )}
           <button
             type="button"
             onClick={() => onRemoveExisting?.(url)}
@@ -93,8 +95,14 @@ export function ImagePicker({
       ))}
       {previews.map((url, i) => (
         <div key={url} className="relative size-20">
-          <img src={url} alt={`${label} ${existing.length + i + 1}枚目`} className="size-full rounded-2xl object-cover" />
-          {existing.length + i === 0 && <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[10px] text-white">表紙</span>}
+          <img
+            src={url}
+            alt={`${label} ${existing.length + i + 1}枚目`}
+            className="size-full rounded-2xl object-cover"
+          />
+          {existing.length + i === 0 && (
+            <span className="absolute bottom-1 left-1 rounded-full bg-ink/70 px-1.5 text-[10px] text-white">表紙</span>
+          )}
           <button
             type="button"
             onClick={() => onChange(files.filter((_, j) => j !== i))}

@@ -30,7 +30,8 @@ export function ProfileHeader({ me }: { me: Me }) {
   )
 }
 
-const rowClass = 'flex w-full items-center justify-between border-b border-line py-3.5 text-sm md:rounded-xl md:border-0 md:px-3 md:py-2.5'
+const rowClass =
+  'flex w-full items-center justify-between border-b border-line py-3.5 text-sm md:rounded-xl md:border-0 md:px-3 md:py-2.5'
 
 /**
  * 마이페이지 메뉴. 모바일은 화면 09 본문에, PC는 09·10 왼쪽 사이드바에 쓴다.
@@ -84,7 +85,9 @@ export function MyPageMenu() {
           <li key={to}>
             <NavLink
               to={to}
-              className={({ isActive }) => `${rowClass} ${isActive ? 'md:bg-leaf md:font-bold md:text-leaf-dark' : 'md:hover:bg-beige'}`}
+              className={({ isActive }) =>
+                `${rowClass} ${isActive ? 'md:bg-leaf md:font-bold md:text-leaf-dark' : 'md:hover:bg-beige'}`
+              }
             >
               {label}
               <ChevronRight className="size-4 text-ink-soft" />

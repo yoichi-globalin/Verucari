@@ -7,7 +7,7 @@
 ## 저장소 구조
 
 ```
-vegecari/
+Verucari/
 ├── frontend/        React + TypeScript + Vite (화면 · MSW 목업)
 ├── backend/         Spring Boot (REST API · JWT · JPA)
 ├── docs/            분석서 · 화면 설계서

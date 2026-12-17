@@ -104,7 +104,11 @@ export function OrderHistoryPage() {
           <h1 className="text-lg font-extrabold md:text-2xl">注文履歴</h1>
         </div>
 
-        <div role="tablist" aria-label="注文の状態" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+        <div
+          role="tablist"
+          aria-label="注文の状態"
+          className="-mx-4 mb-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0"
+        >
           {ORDER_TABS.map((tab) => {
             const selected = tab.value === status
             return (
@@ -140,7 +144,9 @@ export function OrderHistoryPage() {
         ) : list.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-center">
             <VegeIcon kind="potato" size={72} />
-            <p className="font-bold">{status ? `「${ORDER_STATUS_LABEL[status]}」の注文はありません` : 'まだ注文がありません'}</p>
+            <p className="font-bold">
+              {status ? `「${ORDER_STATUS_LABEL[status]}」の注文はありません` : 'まだ注文がありません'}
+            </p>
             <Link to="/products" className="text-sm font-bold text-leaf-dark underline">
               野菜を探す
             </Link>

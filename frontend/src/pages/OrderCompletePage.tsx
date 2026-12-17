@@ -70,10 +70,16 @@ export function OrderCompletePage() {
       </div>
 
       <div className="mt-10 grid gap-2 md:mt-8 md:grid-cols-2">
-        <Link to="/mypage/orders" className="inline-flex h-12 items-center justify-center rounded-full bg-brown text-sm font-bold text-white hover:bg-brown-dark">
+        <Link
+          to="/mypage/orders"
+          className="inline-flex h-12 items-center justify-center rounded-full bg-brown text-sm font-bold text-white hover:bg-brown-dark"
+        >
           注文履歴を見る
         </Link>
-        <Link to="/" className="inline-flex h-12 items-center justify-center rounded-full border border-line bg-white text-sm font-bold hover:bg-beige">
+        <Link
+          to="/"
+          className="inline-flex h-12 items-center justify-center rounded-full border border-line bg-white text-sm font-bold hover:bg-beige"
+        >
           買い物を続ける
         </Link>
       </div>

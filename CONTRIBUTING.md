@@ -10,6 +10,23 @@
                                                               develop → main PR → Merge commit + 태그
 ```
 
+## 0. 처음 한 번 (clone 받은 뒤)
+
+```bash
+git clone https://github.com/yoichi-globalin/Verucari.git
+cd Verucari
+git config commit.template .gitmessage   # 커밋 템플릿 켜기 (각자 PC에서 한 번)
+git switch develop
+
+cd frontend
+npm install                              # Prettier도 같이 설치됨
+```
+
+- **커밋 템플릿**: `git commit`(메시지 없이)을 하면 편집기에 형식 안내가 미리 채워집니다. `#` 줄은 메시지에 안 들어가요.
+  VS Code 소스 제어 창에서 커밋할 때는 템플릿이 안 보이니 아래 2번 형식을 지켜 주세요.
+- **VS Code**: 폴더를 열면 오른쪽 아래에 권장 확장(Prettier, Tailwind CSS) 설치 안내가 뜹니다. 설치하면 **저장할 때 자동 정리**돼요.
+- 백엔드(Java)는 Prettier 대상이 아닙니다. IntelliJ 포맷 설정은 백엔드 팀이 정해서 여기에 추가해 주세요.
+
 ## 1. 브랜치
 
 | 브랜치 | 용도 | 누가 · 어떻게 바꾸나 |
@@ -66,6 +83,9 @@ docs: 주문 API 응답에 rescuedGram 추가
 
 - 한 커밋 = 한 가지 일. "이것저것 수정"은 나눕니다.
 - 커밋 전에 빌드가 되는지 확인합니다. (프론트 `npm run build`, 백엔드 `./gradlew build`)
+- 프론트는 **Prettier로 정리된 상태**로 커밋합니다. 저장할 때 자동 정리가 안 되면 `npm run format`.
+  CI가 `npm run format:check`로 확인해서, 정리 안 된 파일이 있으면 PR이 실패합니다.
+- 포맷만 바꾸는 커밋은 `style`로 따로 나눕니다. 기능 변경과 섞으면 리뷰할 때 진짜 변경이 안 보여요.
 
 ## 3. Pull Request
 

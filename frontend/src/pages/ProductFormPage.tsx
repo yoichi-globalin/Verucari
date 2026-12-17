@@ -27,7 +27,9 @@ const schemaFor = (mode: 'create' | 'edit') =>
   z.object({
     categoryId: z.number({ error: '品目を選んでください' }),
     name: z.string().trim().min(1, '商品名を入力してください').max(40, '40文字以内で入力してください'),
-    reasons: z.array(z.enum(['BENT', 'SPLIT', 'SMALL', 'LARGE', 'SCAR', 'COLOR', 'OTHER'])).min(1, '規格外の理由を1つ以上選んでください'),
+    reasons: z
+      .array(z.enum(['BENT', 'SPLIT', 'SMALL', 'LARGE', 'SCAR', 'COLOR', 'OTHER']))
+      .min(1, '規格外の理由を1つ以上選んでください'),
     harvest:
       mode === 'create'
         ? z.enum(['TODAY', 'YESTERDAY', 'AFTER_ORDER'], { error: '収穫日を選んでください' })
@@ -58,10 +60,21 @@ function FieldBlock({ label, error, children }: { label: string; error?: string;
 }
 
 /** 숫자 입력 + 단위 (g · ¥ · 点) */
-function UnitInput({ unit, invalid, ...props }: InputHTMLAttributes<HTMLInputElement> & { unit: string; invalid?: boolean }) {
+function UnitInput({
+  unit,
+  invalid,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & { unit: string; invalid?: boolean }) {
   return (
-    <label className={`flex h-11 items-center rounded-2xl border bg-white px-3 focus-within:border-brown ${invalid ? 'border-sale' : 'border-line'}`}>
-      <input type="number" inputMode="numeric" className="w-full min-w-0 bg-transparent text-sm outline-none" {...props} />
+    <label
+      className={`flex h-11 items-center rounded-2xl border bg-white px-3 focus-within:border-brown ${invalid ? 'border-sale' : 'border-line'}`}
+    >
+      <input
+        type="number"
+        inputMode="numeric"
+        className="w-full min-w-0 bg-transparent text-sm outline-none"
+        {...props}
+      />
       <span className="shrink-0 pl-1 text-xs text-ink-soft">{unit}</span>
     </label>
   )
@@ -137,9 +150,7 @@ function ProductForm({ product }: { product?: SellerProduct }) {
         description: v.description.trim(),
         ...(product ? { keepImageUrls: keepUrls } : { harvest: v.harvest }),
       }
-      return product
-        ? updateProduct(product.id, request, images)
-        : createProduct(request, images).then(() => undefined)
+      return product ? updateProduct(product.id, request, images) : createProduct(request, images).then(() => undefined)
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['seller'] })
@@ -201,9 +212,7 @@ function ProductForm({ product }: { product?: SellerProduct }) {
                 defaultValue={product?.categoryId ?? ''}
                 {...register('categoryId', { setValueAs: (v) => (v === '' ? undefined : Number(v)) })}
               >
-                <option value="">
-                  選んでください
-                </option>
+                <option value="">選んでください</option>
                 {categories.data?.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -251,7 +260,9 @@ function ProductForm({ product }: { product?: SellerProduct }) {
                           onClick={() => {
                             // 렌더 전에 연달아 눌러도 빠지지 않게 지금 값을 읽는다
                             const now = getValues('reasons')
-                            field.onChange(now.includes(value) ? now.filter((r: ReasonCode) => r !== value) : [...now, value])
+                            field.onChange(
+                              now.includes(value) ? now.filter((r: ReasonCode) => r !== value) : [...now, value],
+                            )
                           }}
                           className={chipClass(on)}
                         >
@@ -286,7 +297,9 @@ function ProductForm({ product }: { product?: SellerProduct }) {
                             aria-checked={on}
                             onClick={() => field.onChange(value as HarvestFilter)}
                             className={`h-11 rounded-2xl text-xs font-bold ${
-                              on ? 'border-2 border-brown bg-leaf text-leaf-dark' : 'border border-line bg-white hover:bg-beige'
+                              on
+                                ? 'border-2 border-brown bg-leaf text-leaf-dark'
+                                : 'border border-line bg-white hover:bg-beige'
                             }`}
                           >
                             {label}
@@ -301,18 +314,37 @@ function ProductForm({ product }: { product?: SellerProduct }) {
 
             <div className="grid grid-cols-3 gap-2">
               <FieldBlock label="重さ" error={errors.weightGram?.message}>
-                <UnitInput unit="g" placeholder="1000" aria-label="重さ（g）" invalid={!!errors.weightGram} {...register('weightGram', { valueAsNumber: true })} />
+                <UnitInput
+                  unit="g"
+                  placeholder="1000"
+                  aria-label="重さ（g）"
+                  invalid={!!errors.weightGram}
+                  {...register('weightGram', { valueAsNumber: true })}
+                />
               </FieldBlock>
               <FieldBlock label="価格" error={errors.basePrice?.message}>
-                <UnitInput unit="¥" placeholder="280" aria-label="価格（円）" invalid={!!errors.basePrice} {...register('basePrice', { valueAsNumber: true })} />
+                <UnitInput
+                  unit="¥"
+                  placeholder="280"
+                  aria-label="価格（円）"
+                  invalid={!!errors.basePrice}
+                  {...register('basePrice', { valueAsNumber: true })}
+                />
               </FieldBlock>
               <FieldBlock label="在庫" error={errors.stock?.message}>
-                <UnitInput unit="点" placeholder="10" aria-label="在庫（点）" invalid={!!errors.stock} {...register('stock', { valueAsNumber: true })} />
+                <UnitInput
+                  unit="点"
+                  placeholder="10"
+                  aria-label="在庫（点）"
+                  invalid={!!errors.stock}
+                  {...register('stock', { valueAsNumber: true })}
+                />
               </FieldBlock>
             </div>
             {product && product.originalPrice !== null && (
               <p className="text-[11px] text-sale">
-                いまは自動値下げで¥{product.price.toLocaleString()}で販売中です。価格は値下げ前の金額を入力してください。
+                いまは自動値下げで¥{product.price.toLocaleString()}
+                で販売中です。価格は値下げ前の金額を入力してください。
               </p>
             )}
           </section>

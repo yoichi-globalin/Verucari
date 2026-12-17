@@ -39,10 +39,15 @@ function Gallery({ images, kind, alt }: { images: string[]; kind: VegeKind; alt:
           <div
             ref={scroller}
             onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-            className="flex aspect-square snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]"
+            className="flex aspect-square snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto"
           >
             {images.map((src, i) => (
-              <img key={src} src={src} alt={`${alt}（${i + 1}枚目）`} className="size-full shrink-0 snap-center object-cover" />
+              <img
+                key={src}
+                src={src}
+                alt={`${alt}（${i + 1}枚目）`}
+                className="size-full shrink-0 snap-center object-cover"
+              />
             ))}
           </div>
         )}
@@ -240,12 +245,16 @@ export function ProductDetailPage() {
   }
 
   if (!product) {
-    const notFound = !Number.isInteger(productId) || (axios.isAxiosError(productQuery.error) && productQuery.error.response?.status === 404)
+    const notFound =
+      !Number.isInteger(productId) ||
+      (axios.isAxiosError(productQuery.error) && productQuery.error.response?.status === 404)
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-center">
         <VegeIcon kind="onion" size={72} />
         <p className="font-bold">{notFound ? '商品が見つかりませんでした' : '商品を読み込めませんでした'}</p>
-        <p className="text-xs text-ink-soft">{notFound ? '販売が終了したか、削除された可能性があります。' : '時間をおいてもう一度お試しください。'}</p>
+        <p className="text-xs text-ink-soft">
+          {notFound ? '販売が終了したか、削除された可能性があります。' : '時間をおいてもう一度お試しください。'}
+        </p>
         <Link to="/products" className="mt-2 text-sm font-bold text-leaf-dark underline">
           商品一覧へ
         </Link>
@@ -287,7 +296,8 @@ export function ProductDetailPage() {
             <p className="flex gap-2 rounded-2xl bg-sale-soft px-4 py-3 text-xs leading-relaxed">
               <Clock className="mt-0.5 size-3.5 shrink-0 text-sale" />
               <span>
-                収穫から日数がたつと自動で値下げされます。明日は<b className="text-sale">-{product.nextDiscountRate}%</b>
+                収穫から日数がたつと自動で値下げされます。明日は
+                <b className="text-sale">-{product.nextDiscountRate}%</b>
                 になります。
               </span>
             </p>
@@ -353,7 +363,9 @@ export function ProductDetailPage() {
             ))}
           </ul>
         )}
-        {!isAdmin && <p className="mt-3 text-[11px] text-ink-soft">※ 削除ボタンは自分が書いたレビューにだけ表示されます。</p>}
+        {!isAdmin && (
+          <p className="mt-3 text-[11px] text-ink-soft">※ 削除ボタンは自分が書いたレビューにだけ表示されます。</p>
+        )}
       </section>
 
       {/* 모바일 하단 고정 바 */}

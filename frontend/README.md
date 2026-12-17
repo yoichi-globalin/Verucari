@@ -4,16 +4,16 @@
 
 ## 스택
 
-| 영역 | 사용 |
-|---|---|
-| 기본 | React 19 · TypeScript · Vite |
-| 라우팅 | React Router (`src/router.tsx`) |
-| 서버 데이터 | TanStack Query |
-| 로그인 상태 | Zustand (`src/stores/auth.ts`) |
-| 스타일 | Tailwind CSS v4, 디자인 토큰은 `src/index.css`의 `@theme` |
-| 폼 | React Hook Form + Zod |
-| API | axios (`src/api/client.ts`) |
-| 목업 | MSW (`src/mocks/handlers.ts`) |
+| 영역        | 사용                                                      |
+| ----------- | --------------------------------------------------------- |
+| 기본        | React 19 · TypeScript · Vite                              |
+| 라우팅      | React Router (`src/router.tsx`)                           |
+| 서버 데이터 | TanStack Query                                            |
+| 로그인 상태 | Zustand (`src/stores/auth.ts`)                            |
+| 스타일      | Tailwind CSS v4, 디자인 토큰은 `src/index.css`의 `@theme` |
+| 폼          | React Hook Form + Zod                                     |
+| API         | axios (`src/api/client.ts`)                               |
+| 목업        | MSW (`src/mocks/handlers.ts`)                             |
 
 ## 실행
 
@@ -36,21 +36,21 @@ npm run lint
 
 ## 화면 ↔ 경로
 
-| No. | 화면 | 경로 | 권한 |
-|---|---|---|---|
-| 01 | ログイン | `/login` | 누구나 |
-| 02 | 新規会員登録 | `/signup` | 누구나 |
-| 03 | トップ | `/` | 누구나 |
-| 04 | 商品一覧・検索 | `/products?q=` | 누구나 |
-| 05 / 05-A | 商品詳細 (관리자는 삭제 버튼 추가) | `/products/:productId` | 누구나 |
-| 06 | カート | `/cart` | USER · SELLER |
-| 07 | ご注文手続き | `/checkout` | USER · SELLER |
-| 08 | 注文完了 | `/orders/:orderId/complete` | USER · SELLER |
-| 09 | マイページ | `/mypage` | 로그인 |
-| 10 | 注文履歴 | `/mypage/orders` | USER · SELLER |
-| 11 | レビューを書く | `/orders/:orderId/items/:orderItemId/review` | USER · SELLER |
-| 12 | 商品を出品 (수정은 같은 폼) | `/seller/products/new` · `/seller/products/:productId/edit` | SELLER |
-| 13 | 出品者メニュー | `/seller` | SELLER |
+| No.       | 화면                               | 경로                                                        | 권한          |
+| --------- | ---------------------------------- | ----------------------------------------------------------- | ------------- |
+| 01        | ログイン                           | `/login`                                                    | 누구나        |
+| 02        | 新規会員登録                       | `/signup`                                                   | 누구나        |
+| 03        | トップ                             | `/`                                                         | 누구나        |
+| 04        | 商品一覧・検索                     | `/products?q=`                                              | 누구나        |
+| 05 / 05-A | 商品詳細 (관리자는 삭제 버튼 추가) | `/products/:productId`                                      | 누구나        |
+| 06        | カート                             | `/cart`                                                     | USER · SELLER |
+| 07        | ご注文手続き                       | `/checkout`                                                 | USER · SELLER |
+| 08        | 注文完了                           | `/orders/:orderId/complete`                                 | USER · SELLER |
+| 09        | マイページ                         | `/mypage`                                                   | 로그인        |
+| 10        | 注文履歴                           | `/mypage/orders`                                            | USER · SELLER |
+| 11        | レビューを書く                     | `/orders/:orderId/items/:orderItemId/review`                | USER · SELLER |
+| 12        | 商品を出品 (수정은 같은 폼)        | `/seller/products/new` · `/seller/products/:productId/edit` | SELLER        |
+| 13        | 出品者メニュー                     | `/seller`                                                   | SELLER        |
 
 ## 백엔드와 맞춰야 할 API 계약
 
@@ -58,23 +58,23 @@ npm run lint
 
 ### 인증 (JWT: access는 메모리, refresh는 HttpOnly 쿠키)
 
-| API | 요청 | 응답 |
-|---|---|---|
-| `POST /api/v1/auth/login` | `{ email, password }` | `200 { accessToken }` + `Set-Cookie: refreshToken=...; HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth` |
-| `POST /api/v1/auth/reissue` | 본문 없음, refresh 쿠키 | `200 { accessToken }` (refresh 회전 시 쿠키 재설정) / 만료 시 `401` |
-| `POST /api/v1/auth/logout` | refresh 쿠키 | `204` + 쿠키 삭제 |
-| `GET /api/v1/members/me` | `Authorization: Bearer {accessToken}` | `200 { id, email, name, role, phone, zipcode, address, addressDetail }` (`role`: `USER` · `SELLER` · `ADMIN`, 주소는 주문서 「登録住所と同じ」에 사용) |
+| API                         | 요청                                  | 응답                                                                                                                                                   |
+| --------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `POST /api/v1/auth/login`   | `{ email, password }`                 | `200 { accessToken }` + `Set-Cookie: refreshToken=...; HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth`                                              |
+| `POST /api/v1/auth/reissue` | 본문 없음, refresh 쿠키               | `200 { accessToken }` (refresh 회전 시 쿠키 재설정) / 만료 시 `401`                                                                                    |
+| `POST /api/v1/auth/logout`  | refresh 쿠키                          | `204` + 쿠키 삭제                                                                                                                                      |
+| `GET /api/v1/members/me`    | `Authorization: Bearer {accessToken}` | `200 { id, email, name, role, phone, zipcode, address, addressDetail }` (`role`: `USER` · `SELLER` · `ADMIN`, 주소는 주문서 「登録住所と同じ」에 사용) |
 
 - access 토큰이 만료되면 `401`을 주면 된다. 프론트가 `/auth/reissue`로 재발급한 뒤 원래 요청을 다시 보낸다.
 - 새로고침 시 프론트는 `/auth/reissue` → `/members/me` 순서로 로그인 상태를 복구한다.
 
 ### 회원가입 (화면 02)
 
-| API | 요청 | 응답 |
-|---|---|---|
-| `POST /api/v1/members/email-check` | `{ email }` (개인정보라 쿼리가 아닌 본문) | `200 { available: boolean }` |
-| `POST /api/v1/members` | `{ role, email, password, name, phone, zipcode, address, addressDetail, farmName?, activityArea? }` | `201 { id }` / 이메일 중복 `409` |
-| `GET /api/v1/addresses?zipcode=1000001` | 하이픈 없는 7자리 | `200 { zipcode, prefecture, city, town }` / 없음 `404` |
+| API                                     | 요청                                                                                                | 응답                                                   |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `POST /api/v1/members/email-check`      | `{ email }` (개인정보라 쿼리가 아닌 본문)                                                           | `200 { available: boolean }`                           |
+| `POST /api/v1/members`                  | `{ role, email, password, name, phone, zipcode, address, addressDetail, farmName?, activityArea? }` | `201 { id }` / 이메일 중복 `409`                       |
+| `GET /api/v1/addresses?zipcode=1000001` | 하이픈 없는 7자리                                                                                   | `200 { zipcode, prefecture, city, town }` / 없음 `404` |
 
 - `role`은 `USER` 또는 `SELLER`. 화면 설계서대로 **가입할 때 판매자를 고르고**, `SELLER`면 `farmName`·`activityArea`를 같이 보낸다.
   분석서의 `POST /members/me/seller`(가입 후 판매자 등록)와 다르니 어느 쪽으로 갈지 정해야 한다.
@@ -85,15 +85,15 @@ npm run lint
 
 `GET /api/v1/products` → `Page<ProductSummary>` (Spring Data `Page` 그대로: `content`, `totalElements`, `totalPages`, `number`, `size`, `last`)
 
-| 쿼리 | 값 | 비고 |
-|---|---|---|
-| `keyword` | 문자열 | 상품명·품목명 검색 |
-| `categoryId` | 여러 번 | `categoryId=1&categoryId=3` |
-| `reason` | 여러 번, `BENT` `SPLIT` `SMALL` `LARGE` `SCAR` `COLOR` `OTHER` | 하나라도 맞으면 포함 |
-| `harvest` | 여러 번, `TODAY` `YESTERDAY` `AFTER_ORDER` | 서버가 `harvestedAt`과 오늘(JST)을 비교 |
-| `discounted` | `true` | `originalPrice > price`인 상품만 |
-| `sort` | `LATEST`(기본) `PRICE_ASC` `DISCOUNT` | |
-| `page`, `size` | 0부터, 기본 12 | |
+| 쿼리           | 값                                                             | 비고                                    |
+| -------------- | -------------------------------------------------------------- | --------------------------------------- |
+| `keyword`      | 문자열                                                         | 상품명·품목명 검색                      |
+| `categoryId`   | 여러 번                                                        | `categoryId=1&categoryId=3`             |
+| `reason`       | 여러 번, `BENT` `SPLIT` `SMALL` `LARGE` `SCAR` `COLOR` `OTHER` | 하나라도 맞으면 포함                    |
+| `harvest`      | 여러 번, `TODAY` `YESTERDAY` `AFTER_ORDER`                     | 서버가 `harvestedAt`과 오늘(JST)을 비교 |
+| `discounted`   | `true`                                                         | `originalPrice > price`인 상품만        |
+| `sort`         | `LATEST`(기본) `PRICE_ASC` `DISCOUNT`                          |                                         |
+| `page`, `size` | 0부터, 기본 12                                                 |                                         |
 
 `ProductSummary`: `{ id, name, categoryId, categoryName, weightGram, price, originalPrice | null, stock, harvestedAt | null, reasons[], thumbnailUrl | null, sellerName }`
 
@@ -104,13 +104,13 @@ npm run lint
 
 `GET /api/v1/products/{productId}` → `ProductSummary` + 아래 항목. 없거나 숨김이면 `404`.
 
-| 항목 | 설명 |
-|---|---|
-| `sellerId`, `sellerArea` | 판매 농가 회원 id, 활동 지역 |
-| `sellerRating`, `sellerReviewCount` | 농가 평균 별점(소수 1자리, 없으면 null), 리뷰 수 |
-| `description`, `reasonDescription` | 상품 설명, 규격 외 사유 설명 |
-| `imageUrls` | S3 사진 1~5장, 순서대로 |
-| `nextDiscountRate` | 자동 할인: **내일** 적용될 할인율(%) 또는 null → 「明日は-20%になります」 안내 |
+| 항목                                | 설명                                                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------ |
+| `sellerId`, `sellerArea`            | 판매 농가 회원 id, 활동 지역                                                   |
+| `sellerRating`, `sellerReviewCount` | 농가 평균 별점(소수 1자리, 없으면 null), 리뷰 수                               |
+| `description`, `reasonDescription`  | 상품 설명, 규격 외 사유 설명                                                   |
+| `imageUrls`                         | S3 사진 1~5장, 순서대로                                                        |
+| `nextDiscountRate`                  | 자동 할인: **내일** 적용될 할인율(%) 또는 null → 「明日は-20%になります」 안내 |
 
 - 화면 설계서의 자동 할인 규칙(임시: 수확 2일 후 -10%, 3일 후 -20%)은 서버가 계산해서 `price`·`originalPrice`·`nextDiscountRate`에 반영한다고 가정했다.
 - 판매자가 자기 상품을 보면 구매 버튼이 막힌다(`sellerId === me.id`). 서버도 막아야 한다.
@@ -119,22 +119,22 @@ npm run lint
 
 `Review`: `{ id, memberId, memberName, rating(1~5), content, imageUrls[], createdAt }` — `memberName`은 서버가 가린 표시용 이름(예: `購入者 山田`).
 
-| 동작 | API | 권한 |
-|---|---|---|
-| 본인 리뷰 삭제 | `DELETE /api/v1/reviews/{reviewId}` → `204` | 작성자 본인 (`memberId === me.id`일 때만 버튼 표시) |
-| 관리자 상품 삭제 | `PATCH /api/v1/admin/products/{productId}/visibility` `{ visible: false }` → `204` | ADMIN |
-| 관리자 리뷰 삭제 | `PATCH /api/v1/admin/reviews/{reviewId}/visibility` `{ visible: false }` → `204` | ADMIN |
+| 동작             | API                                                                                | 권한                                                |
+| ---------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 본인 리뷰 삭제   | `DELETE /api/v1/reviews/{reviewId}` → `204`                                        | 작성자 본인 (`memberId === me.id`일 때만 버튼 표시) |
+| 관리자 상품 삭제 | `PATCH /api/v1/admin/products/{productId}/visibility` `{ visible: false }` → `204` | ADMIN                                               |
+| 관리자 리뷰 삭제 | `PATCH /api/v1/admin/reviews/{reviewId}/visibility` `{ visible: false }` → `204`   | ADMIN                                               |
 
 화면 설계서는 「削除」, 분석서 API는 숨김(visibility)이라 화면 문구는 削除, 호출은 숨김 API로 했다.
 
 ### 장바구니 (화면 06)
 
-| API | 요청 | 응답 |
-|---|---|---|
-| `GET /api/v1/cart` | | `200 CartItem[]` |
-| `POST /api/v1/cart/items` | `{ productId, quantity }` | `201` · 이미 담긴 상품이면 수량을 더한다 · 재고 초과 `409` |
-| `PATCH /api/v1/cart/items/{cartItemId}` | `{ quantity }` | `204` · 재고 초과 `409` |
-| `DELETE /api/v1/cart/items/{cartItemId}` | | `204` |
+| API                                      | 요청                      | 응답                                                       |
+| ---------------------------------------- | ------------------------- | ---------------------------------------------------------- |
+| `GET /api/v1/cart`                       |                           | `200 CartItem[]`                                           |
+| `POST /api/v1/cart/items`                | `{ productId, quantity }` | `201` · 이미 담긴 상품이면 수량을 더한다 · 재고 초과 `409` |
+| `PATCH /api/v1/cart/items/{cartItemId}`  | `{ quantity }`            | `204` · 재고 초과 `409`                                    |
+| `DELETE /api/v1/cart/items/{cartItemId}` |                           | `204`                                                      |
 
 `CartItem`: `{ id(cartItemId), productId, name, categoryName, weightGram, price, originalPrice, stock, harvestedAt, reasons[], thumbnailUrl, sellerName, quantity }` — 가격·재고는 **조회 시점 값**.
 
@@ -187,10 +187,10 @@ npm run lint
 
 `POST /api/v1/reviews` — **multipart/form-data** → `201 { reviewId }`
 
-| 파트 | 내용 |
-|---|---|
+| 파트      | 내용                                                                                   |
+| --------- | -------------------------------------------------------------------------------------- |
 | `request` | JSON `{ orderItemId, rating(1~5), content(1~500자) }` (Content-Type: application/json) |
-| `images` | 사진 파일 0~5장, JPEG · PNG · WebP, 1장 5MB 이하 (없으면 파트 자체가 없음) |
+| `images`  | 사진 파일 0~5장, JPEG · PNG · WebP, 1장 5MB 이하 (없으면 파트 자체가 없음)             |
 
 ```java
 @PostMapping(value = "/reviews", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -208,10 +208,10 @@ public ResponseEntity<CreateReviewResponse> create(
 
 `POST /api/v1/products` (판매자) · `PATCH /api/v1/products/{productId}` (본인) — **multipart/form-data**, 리뷰 작성과 같은 방식
 
-| 파트 | 내용 |
-|---|---|
-| `request` | JSON `ProductFormRequest` (아래) |
-| `images` | 새 사진 파일. 등록은 1~5장 필수, 수정은 `keepImageUrls` + 새 사진이 합쳐서 1~5장 |
+| 파트      | 내용                                                                             |
+| --------- | -------------------------------------------------------------------------------- |
+| `request` | JSON `ProductFormRequest` (아래)                                                 |
+| `images`  | 새 사진 파일. 등록은 1~5장 필수, 수정은 `keepImageUrls` + 새 사진이 합쳐서 1~5장 |
 
 ```json
 {

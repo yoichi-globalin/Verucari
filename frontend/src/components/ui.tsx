@@ -77,13 +77,20 @@ export function Price({ price, original, size = 'md' }: { price: number; origina
   return (
     <span className="inline-flex items-center gap-1.5">
       {rate > 0 && (
-        <span className={cx('rounded-md bg-sale font-bold text-white', lg ? 'px-2 py-0.5 text-xs' : 'px-1.5 py-0.5 text-[11px]')}>
+        <span
+          className={cx(
+            'rounded-md bg-sale font-bold text-white',
+            lg ? 'px-2 py-0.5 text-xs' : 'px-1.5 py-0.5 text-[11px]',
+          )}
+        >
           -{rate}%
         </span>
       )}
       <span className={cx('font-bold', lg && 'text-2xl')}>¥{price.toLocaleString('ja-JP')}</span>
       {rate > 0 && (
-        <span className={cx('text-ink-soft line-through', lg ? 'text-sm' : 'text-xs')}>¥{original!.toLocaleString('ja-JP')}</span>
+        <span className={cx('text-ink-soft line-through', lg ? 'text-sm' : 'text-xs')}>
+          ¥{original!.toLocaleString('ja-JP')}
+        </span>
       )}
     </span>
   )
@@ -101,16 +108,29 @@ export function QuantityStepper({
   onChange: (next: number) => void
   disabled?: boolean
 }) {
-  const btn = 'grid size-8 place-items-center rounded-full text-base hover:bg-beige disabled:opacity-30 disabled:hover:bg-transparent'
+  const btn =
+    'grid size-8 place-items-center rounded-full text-base hover:bg-beige disabled:opacity-30 disabled:hover:bg-transparent'
   return (
     <span className="inline-flex h-10 items-center rounded-full border border-line bg-white px-1">
-      <button type="button" aria-label="数量を減らす" className={btn} disabled={disabled || value <= 1} onClick={() => onChange(value - 1)}>
+      <button
+        type="button"
+        aria-label="数量を減らす"
+        className={btn}
+        disabled={disabled || value <= 1}
+        onClick={() => onChange(value - 1)}
+      >
         −
       </button>
       <span className="w-7 text-center text-sm font-bold tabular-nums" aria-live="polite">
         {value}
       </span>
-      <button type="button" aria-label="数量を増やす" className={btn} disabled={disabled || value >= max} onClick={() => onChange(value + 1)}>
+      <button
+        type="button"
+        aria-label="数量を増やす"
+        className={btn}
+        disabled={disabled || value >= max}
+        onClick={() => onChange(value + 1)}
+      >
         +
       </button>
     </span>
@@ -150,7 +170,12 @@ export function ConfirmDialog({
   onCancel: () => void
 }) {
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center p-6" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div
+      className="fixed inset-0 z-40 grid place-items-center p-6"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+    >
       <button type="button" aria-label="閉じる" className="absolute inset-0 bg-ink/30" onClick={onCancel} />
       <div className="relative w-full max-w-sm rounded-3xl bg-cream p-6 text-center shadow-xl">
         <p id="confirm-title" className="font-round text-lg font-extrabold">

@@ -38,7 +38,11 @@ function StarInput({ value, onChange }: { value: number; onChange: (n: number) =
     <div className="flex flex-col items-center gap-1.5">
       <div role="radiogroup" aria-label="評価" className="flex gap-1.5" onMouseLeave={() => setHover(0)}>
         {[1, 2, 3, 4, 5].map((n) => (
-          <label key={n} className="cursor-pointer rounded-full p-0.5 focus-within:ring-2 focus-within:ring-brown" onMouseEnter={() => setHover(n)}>
+          <label
+            key={n}
+            className="cursor-pointer rounded-full p-0.5 focus-within:ring-2 focus-within:ring-brown"
+            onMouseEnter={() => setHover(n)}
+          >
             <input
               type="radio"
               name="rating"

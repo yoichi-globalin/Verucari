@@ -9,7 +9,11 @@ import { vegeKindOf } from '@/lib/labels'
 /** 画面 03 トップ — 상품 목록 섹션은 API 연동 단계에서 채운다. */
 export function TopPage() {
   const navigate = useNavigate()
-  const { data: categories = [] } = useQuery({ queryKey: ['categories'], queryFn: fetchCategories, staleTime: Infinity })
+  const { data: categories = [] } = useQuery({
+    queryKey: ['categories'],
+    queryFn: fetchCategories,
+    staleTime: Infinity,
+  })
 
   const onSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
