@@ -55,6 +55,13 @@ npm run dev        # PowerShell에서 막히면 npm.cmd run dev
 - 화면 설계 대기 (「画面設計待ち」 자리만): `/mypage/reviews`, `/mypage/profile`, `/mypage/password`.
 - 다음: 백엔드 엔티티 · DTO가 확정되면 `README.md` 계약과 비교 → `types.ts` · `api/` · `mocks/` · 화면을 맞추고, 목업을 끄고 실제 서버와 연동.
 
+## Git 규칙 (자세히는 CONTRIBUTING.md)
+
+- 팀 3~5명, 한 저장소(frontend/ · backend/ · docs/). 기본 브랜치 `develop`, 배포용 `main`.
+- 작업은 `develop`에서 `feature/이슈번호-설명` 등으로 브랜치를 따서 하고, develop으로 PR (Squash 머지). main · develop에 직접 커밋하지 않는다.
+- 커밋 · PR 제목: `종류(범위): 한국어 설명` — 종류 feat/fix/refactor/style/test/docs/chore, 범위 fe/be.
+- API 요청 · 응답을 바꾸면 `frontend/README.md` 계약도 같은 PR에서 고친다.
+
 ## 백엔드와 정해야 할 것 (README에 자세히)
 
 - **여러 농가 상품이 섞인 주문의 상태**: 주문을 농가별로 나누기(추천, 송료도 농가별) vs `order_item`마다 상태.

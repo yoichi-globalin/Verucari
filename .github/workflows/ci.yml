@@ -1,0 +1,79 @@
+# PR과 develop · main push마다 빌드가 깨지지 않았는지 확인한다.
+# 바뀐 폴더의 작업만 돈다 (프론트만 고치면 백엔드는 건너뜀).
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.filter.outputs.frontend }}
+      backend: ${{ steps.filter.outputs.backend }}
+      backend-ready: ${{ steps.gradle.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            frontend:
+              - 'frontend/**'
+              - '.nvmrc'
+            backend:
+              - 'backend/**'
+      # Spring Boot 프로젝트(build.gradle)가 들어오기 전에는 백엔드 작업을 건너뛴다
+      - id: gradle
+        run: |
+          if [ -f backend/build.gradle ] || [ -f backend/build.gradle.kts ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: 타입 검사 + 빌드
+        run: npm run build
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true' && needs.changes.outputs.backend-ready == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'   # 팀 공통 Java 버전에 맞춰 바꾸기
+          cache: gradle
+      - run: chmod +x gradlew
+      - name: 빌드 + 테스트
+        run: ./gradlew build

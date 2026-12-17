@@ -1,0 +1,24 @@
+name: 작업
+description: 설정 · 리팩터링 · 문서 · 조사 등 기능이 아닌 일
+title: "[작업] "
+labels: ["chore"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options: [BE, FE, infra, docs]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: 할 일
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 이유 · 참고

@@ -1,0 +1,38 @@
+name: 기능
+description: 새 기능 · 화면 · API를 만들 때
+title: "[기능] "
+labels: ["feature"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: 영역
+      options: [BE, FE, BE + FE, infra]
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 만들 것
+      description: 무엇을 왜 만드는지. 관련 화면 번호(화면 설계서)나 분석서 항목을 적어 주세요.
+      placeholder: 화면 06 장바구니의 수량 변경. 재고보다 많이 담으면 409.
+    validations:
+      required: true
+  - type: textarea
+    id: tasks
+    attributes:
+      label: 할 일
+      value: |
+        - [ ]
+        - [ ]
+  - type: textarea
+    id: api
+    attributes:
+      label: API (있으면)
+      description: 메서드 · 주소 · 요청 · 응답. frontend/README.md 계약에 있으면 링크만.
+      placeholder: "PATCH /api/v1/cart/items/{cartItemId}  { quantity } → 204"
+  - type: textarea
+    id: done
+    attributes:
+      label: 완료 조건
+      placeholder: 수량을 바꾸면 합계가 바뀐다 / 재고 초과 시 오류 문구가 보인다
