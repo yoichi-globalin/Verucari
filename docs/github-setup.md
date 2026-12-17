@@ -2,26 +2,24 @@
 
 저장소를 만든 사람(관리자)이 GitHub 웹에서 한 번 해 두는 설정입니다. 규칙 자체는 [CONTRIBUTING.md](../CONTRIBUTING.md)에 있습니다.
 
-## 0. 먼저 알아 둘 것: 비공개 저장소와 브랜치 보호
+## 0. 먼저 알아 둘 것: 공개 저장소
 
-GitHub **무료 플랜의 비공개(private) 저장소에서는 브랜치 보호 · 룰셋이 강제되지 않습니다.**
-(설정 화면은 보여도 "Pro/Team이 필요" 안내가 뜨고 적용되지 않음)
+포트폴리오용 **공개(public) 저장소**로 운영합니다.
 
-| 방법 | 내용 |
-|---|---|
-| **GitHub Pro (학생이면 무료)** | 저장소 주인이 [GitHub Student Developer Pack](https://education.github.com/pack)으로 Pro를 받으면 비공개 저장소에서도 보호가 걸린다. **추천** |
-| 공개(public) 저장소 | 무료로 보호가 걸린다. 대신 `docs/`의 분석서 · 화면 설계서가 공개되니 팀 · 학원 규정 확인 필요 |
-| 보호 없이 규칙만 | CONTRIBUTING.md를 팀이 지키는 방식. main · develop 직접 push 실수가 생길 수 있다 |
+- 공개 저장소는 무료 플랜에서도 브랜치 보호(Rulesets) · Secret scanning이 동작합니다.
+- 코드 · 커밋 기록 · 이슈 · PR이 **누구에게나 보입니다.** 한 번 push한 내용은 지워도 기록이나 남의 fork에 남을 수 있어요.
+  - 비밀 값(비밀번호 · 키), 개인 연락처, 팀원 실명이 들어가지 않았는지 push 전에 확인
+  - 커밋 이메일은 GitHub noreply 주소로 (Settings → Emails → **Keep my email addresses private** 체크,
+    그리고 **Block command line pushes that expose my email** 체크)
 
 ## 1. 저장소 만들기 · 첫 push
 
-- [ ] New repository → 이름 `vegecari` → **Private** → README · .gitignore · license **체크 안 함**
+- [ ] New repository → 이름 `vegecari` → **Public** → README · .gitignore · license **체크 안 함**
 - [ ] 로컬에서 원격 연결 후 main과 develop 둘 다 push
 
 ```bash
 git remote add origin https://github.com/계정/vegecari.git
 git push -u origin main
-git switch -c develop
 git push -u origin develop
 ```
 
@@ -97,7 +95,7 @@ git push -u origin develop
 ## 7. 선택
 
 - [ ] **Projects** (보드): Todo / In Progress / In Review / Done 칸으로 이슈 진행 상황 보기
-- [ ] **Settings → Code security → Secret scanning / Push protection** 켜기 (키를 push하면 막아 줌. 비공개 저장소는 플랜에 따라 없을 수 있음)
+- [ ] **Settings → Code security → Secret scanning / Push protection** 켜기 (키가 들어간 push를 막아 줌. 공개 저장소는 무료)
 - [ ] `.github/CODEOWNERS`: 폴더별 자동 리뷰어 지정. 팀원 GitHub 아이디가 정해지면 추가
 
 ```
