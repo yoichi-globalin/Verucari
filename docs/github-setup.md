@@ -14,11 +14,11 @@
 
 ## 1. 저장소 만들기 · 첫 push
 
-- [ ] New repository → 이름 `vegecari` → **Public** → README · .gitignore · license **체크 안 함**
+- [ ] New repository → 이름 `Verucari` (조직 `yoichi-globalin`) → **Public** → README · .gitignore · license **체크 안 함**
 - [ ] 로컬에서 원격 연결 후 main과 develop 둘 다 push
 
 ```bash
-git remote add origin https://github.com/계정/vegecari.git
+git remote add origin https://github.com/yoichi-globalin/Verucari.git
 git push -u origin main
 git push -u origin develop
 ```

@@ -13,8 +13,8 @@
 ## 0. 처음 한 번 (clone 받은 뒤)
 
 ```bash
-git clone https://github.com/계정/vegecari.git
-cd vegecari
+git clone https://github.com/yoichi-globalin/Verucari.git
+cd Verucari
 git config commit.template .gitmessage   # 커밋 템플릿 켜기 (각자 PC에서 한 번)
 git switch develop
 
