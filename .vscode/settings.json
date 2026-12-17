@@ -1,4 +1,11 @@
 {
+  // 저장할 때 Prettier로 자동 정리 (확장 프로그램: Prettier - Code formatter)
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  // .prettierrc가 있는 폴더(frontend/)의 파일만 정리한다. 루트 문서 · 백엔드는 건드리지 않는다
+  "prettier.requireConfig": true,
+  "[java]": { "editor.defaultFormatter": null, "editor.formatOnSave": false },
+
   // 일본어 · 한국어 문자에 노란 박스가 쳐지지 않게 유니코드 강조를 끈다
   // (폴더를 신뢰해야 적용된다. 제한 모드에서는 이 파일이 무시된다)
   "editor.unicodeHighlight.ambiguousCharacters": false,

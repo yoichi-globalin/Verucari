@@ -1,12 +1,5 @@
 import { api } from './client'
-import type {
-  OrderStatus,
-  ProductFormRequest,
-  ProductStatus,
-  SellerOrder,
-  SellerProduct,
-  SellerSummary,
-} from './types'
+import type { OrderStatus, ProductFormRequest, ProductStatus, SellerOrder, SellerProduct, SellerSummary } from './types'
 
 /** request(JSON) + images(파일) multipart. 리뷰 작성(api/reviews.ts)과 같은 방식 */
 function productForm(request: ProductFormRequest, images: File[]) {

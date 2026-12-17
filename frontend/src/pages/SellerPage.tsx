@@ -32,7 +32,11 @@ function Thumb({ url, categoryName, size = 'md' }: { url: string | null; categor
   const box = size === 'sm' ? 'size-9 rounded-lg' : 'size-12 rounded-xl'
   return (
     <span className={`grid shrink-0 place-items-center overflow-hidden ${box} ${VEGE_BG[kind]}`}>
-      {url ? <img src={url} alt="" className="size-full object-cover" /> : <VegeIcon kind={kind} size={size === 'sm' ? 22 : 30} />}
+      {url ? (
+        <img src={url} alt="" className="size-full object-cover" />
+      ) : (
+        <VegeIcon kind={kind} size={size === 'sm' ? 22 : 30} />
+      )}
     </span>
   )
 }
@@ -52,7 +56,11 @@ function Summary() {
         <div key={label} className="rounded-2xl bg-beige p-3 md:p-4">
           <dt className="text-[11px] text-ink-soft md:text-xs">{label}</dt>
           <dd className="mt-1 font-round text-lg font-extrabold md:text-2xl">
-            {summary.isPending ? <span className="inline-block h-6 w-10 animate-pulse rounded bg-line" /> : (value ?? '-')}
+            {summary.isPending ? (
+              <span className="inline-block h-6 w-10 animate-pulse rounded bg-line" />
+            ) : (
+              (value ?? '-')
+            )}
           </dd>
         </div>
       ))}
@@ -89,7 +97,11 @@ const receiverLine = (o: SellerOrder) =>
 
 function ReceivedOrders() {
   const queryClient = useQueryClient()
-  const orders = useQuery({ queryKey: ['seller', 'orders', 'active'], queryFn: () => fetchSellerOrders(['ORDERED', 'SHIPPING']), ...LIVE })
+  const orders = useQuery({
+    queryKey: ['seller', 'orders', 'active'],
+    queryFn: () => fetchSellerOrders(['ORDERED', 'SHIPPING']),
+    ...LIVE,
+  })
 
   const advance = useMutation({
     mutationFn: (order: SellerOrder) => {
@@ -196,7 +208,9 @@ const PRODUCT_STATUS: Record<ProductStatus, { label: string; className: string }
 
 function ProductStatusBadge({ status }: { status: ProductStatus }) {
   const { label, className } = PRODUCT_STATUS[status]
-  return <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${className}`}>{label}</span>
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap ${className}`}>{label}</span>
+  )
 }
 
 function ProductActions({ product, busy, onToggle }: { product: SellerProduct; busy: boolean; onToggle: () => void }) {
@@ -205,7 +219,7 @@ function ProductActions({ product, busy, onToggle }: { product: SellerProduct; b
     <div className="flex shrink-0 items-center gap-1.5">
       <Link
         to={`/seller/products/${product.id}/edit`}
-        className="inline-flex h-8 items-center rounded-full px-3 text-xs font-bold text-leaf-dark whitespace-nowrap hover:bg-leaf lg:border lg:border-line lg:bg-white lg:text-ink"
+        className="inline-flex h-8 items-center rounded-full px-3 text-xs font-bold whitespace-nowrap text-leaf-dark hover:bg-leaf lg:border lg:border-line lg:bg-white lg:text-ink"
       >
         編集
       </Link>
@@ -213,7 +227,7 @@ function ProductActions({ product, busy, onToggle }: { product: SellerProduct; b
         type="button"
         onClick={onToggle}
         disabled={busy}
-        className="inline-flex h-8 items-center rounded-full px-3 text-xs text-ink-soft hover:bg-beige whitespace-nowrap disabled:opacity-50 lg:border lg:border-line lg:bg-white lg:font-bold lg:text-ink"
+        className="inline-flex h-8 items-center rounded-full px-3 text-xs whitespace-nowrap text-ink-soft hover:bg-beige disabled:opacity-50 lg:border lg:border-line lg:bg-white lg:font-bold lg:text-ink"
       >
         {busy ? '…' : stopped ? '出品を再開' : '出品停止'}
       </button>
@@ -227,7 +241,8 @@ function MyProducts() {
 
   const toggle = useMutation({
     mutationFn: (p: SellerProduct) => setProductStatus(p.id, p.status === 'STOPPED' ? 'ON_SALE' : 'STOPPED'),
-    onSuccess: (_, p) => toast(p.status === 'STOPPED' ? `「${p.name}」の出品を再開しました` : `「${p.name}」の出品を停止しました`),
+    onSuccess: (_, p) =>
+      toast(p.status === 'STOPPED' ? `「${p.name}」の出品を再開しました` : `「${p.name}」の出品を停止しました`),
     onError: (e) => toast(errorMessage(e, '変更できませんでした'), { tone: 'error' }),
     onSettled: () => {
       void queryClient.invalidateQueries({ queryKey: ['seller'] })
@@ -255,7 +270,10 @@ function MyProducts() {
           {/* 모바일: 목록 */}
           <ul className="lg:hidden">
             {products.data.map((p) => (
-              <li key={p.id} className={`flex items-center gap-3 border-b border-line py-3 ${p.status === 'STOPPED' ? 'opacity-60' : ''}`}>
+              <li
+                key={p.id}
+                className={`flex items-center gap-3 border-b border-line py-3 ${p.status === 'STOPPED' ? 'opacity-60' : ''}`}
+              >
                 <Thumb url={p.thumbnailUrl} categoryName={p.categoryName} />
                 <div className="min-w-0 flex-1">
                   <Link to={`/products/${p.id}`} className="block truncate text-sm font-bold hover:underline">

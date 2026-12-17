@@ -17,7 +17,9 @@ export function ProductCard({ product: p }: { product: ProductSummary }) {
           <VegeIcon kind={kind} size={64} className="h-auto w-[38%] transition-transform group-hover:scale-105" />
         )}
         {soldOut && (
-          <span className="absolute inset-0 grid place-items-center bg-white/60 text-sm font-bold text-ink-soft">売り切れ</span>
+          <span className="absolute inset-0 grid place-items-center bg-white/60 text-sm font-bold text-ink-soft">
+            売り切れ
+          </span>
         )}
       </div>
       <div className="mt-2 flex flex-wrap gap-1">

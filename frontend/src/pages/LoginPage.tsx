@@ -91,7 +91,12 @@ export function LoginPage() {
             <Input type="email" autoComplete="email" placeholder="email@example.com" {...register('email')} />
           </Field>
           <Field label="パスワード" error={errors.password?.message}>
-            <Input type="password" autoComplete="current-password" placeholder="パスワードを入力" {...register('password')} />
+            <Input
+              type="password"
+              autoComplete="current-password"
+              placeholder="パスワードを入力"
+              {...register('password')}
+            />
           </Field>
 
           {serverError && <p className="rounded-xl bg-sale-soft px-4 py-2.5 text-xs text-sale">{serverError}</p>}
@@ -116,10 +121,15 @@ export function LoginPage() {
 
         {/* 임시: 개발 서버 + 목업에서만 보이는 테스트 계정 안내 (mocks/testAccount.ts) */}
         {SHOW_TEST_ACCOUNT && (
-          <aside aria-label="テスト用アカウント" className="mt-8 rounded-2xl border border-dashed border-line bg-beige/60 p-4 text-xs">
+          <aside
+            aria-label="テスト用アカウント"
+            className="mt-8 rounded-2xl border border-dashed border-line bg-beige/60 p-4 text-xs"
+          >
             <p className="flex items-center justify-between font-bold">
               テスト用アカウント
-              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-ink-soft">開発中のみ表示</span>
+              <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-ink-soft">
+                開発中のみ表示
+              </span>
             </p>
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
               <dt className="text-ink-soft">メール</dt>
@@ -127,7 +137,9 @@ export function LoginPage() {
               <dt className="text-ink-soft">パスワード</dt>
               <dd className="font-mono select-all">{TEST_ACCOUNT.password}</dd>
               <dt className="text-ink-soft">種別</dt>
-              <dd>{TEST_ACCOUNT.roleLabel}（{TEST_ACCOUNT.name}）</dd>
+              <dd>
+                {TEST_ACCOUNT.roleLabel}（{TEST_ACCOUNT.name}）
+              </dd>
             </dl>
             <button
               type="button"
