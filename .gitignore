@@ -1,29 +1,41 @@
-# 의존성 · 빌드 결과물 (다른 PC에서는 npm install / npm run build로 다시 만든다)
-node_modules/
-dist/
+HELP.md
+.gradle
 build/
-out/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
 
-# 백엔드 (Spring Boot · Gradle/Maven) — backend/ 폴더를 추가할 때를 위해
-.gradle/
-target/
-*.class
-backend/src/main/resources/application-local.yml
-backend/src/main/resources/application-secret.yml
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
 
-# 비밀 값 · 개인 설정
-.env
-.env.local
-.env.*.local
-*.local
-.claude/settings.local.json
-
-# 에디터 · OS
-.idea/
+### IntelliJ IDEA ###
+.idea
+*.iws
 *.iml
-.DS_Store
-Thumbs.db
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
 
-# 로그
-*.log
-logs/
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### Uploads ###
+uploads/
+
