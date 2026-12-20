@@ -67,7 +67,8 @@ npm run dev        # PowerShell에서 막히면 npm.cmd run dev
 
 ## 백엔드와 정해야 할 것 (README에 자세히)
 
-- **여러 농가 상품이 섞인 주문의 상태**: 주문을 농가별로 나누기(추천, 송료도 농가별) vs `order_item`마다 상태.
+- ERD · DTO 정리본: `docs/vegecari-erd-dto.drawio` (+ `vegecari-erd.png`, `vegecari-erd-dto.pdf`). **DTO 이름은 백엔드 설계가 기준**이고, 프론트(`types.ts` 등)는 나중에 화면마다 맞춘다.
+- 결정 (2026-12-18): 여러 농가 상품을 한 번에 주문하면 **농가별로 주문을 나눠 저장** (`orders.seller_id`). 배송 상태 · 취소 · 송료는 주문(농가) 단위, 리뷰는 상품(`order_item`) 단위. 부분 취소는 나중에.
 - 분석서의 기준 시세 · `GET /products/price-guide`는 화면 설계에 없어서 안 넣음. 가격은 `basePrice` + 자동 할인(임시 규칙: 수확 2일 후 -10%, 3일 후 -20%).
 - 분석서에 없어서 새로 필요한 API: `GET /seller/products`, `GET /seller/summary`, `PATCH /products/{id}/status`.
 - 상품 설명 「ひとこと」(`description`)는 화면 설계에 없지만 추가함.
