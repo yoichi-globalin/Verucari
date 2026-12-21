@@ -6,11 +6,12 @@ spring:
         format_sql: true
     defer-datasource-initialization: true
   datasource:
-    url:
-    username: sa
+    url: jdbc:h2:mem:testdb
+    username: yoichi
+
   h2:
     console:
       enabled: true
 jwt:
-  issuer:
+  issuer: yoichi
   secret_key:

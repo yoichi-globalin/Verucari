@@ -1,6 +1,9 @@
 package com.vegecari.backend.domain;
 
 import com.vegecari.backend.domain.enums.Role;
+
+import com.vegecari.backend.dto.MemberSignUpRequest;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -8,6 +11,18 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+
+import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -19,10 +34,11 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class Member extends BaseTimeEntity {
+public class Member extends BaseTimeEntity implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(updatable = false)
     private Long id;
 
     @Column(nullable = false, unique = true)
@@ -66,5 +82,52 @@ public class Member extends BaseTimeEntity {
         this.role = role;
         this.farmName = farmName;
         this.activityArea = activityArea;
+    }
+    // dto로 Member 만들기
+    public Member(MemberSignUpRequest request){
+        this.email = request.getEmail();
+        this.password = request.getPassword();
+        this.name = request.getName();
+        this.phone = request.getPhone();
+        this.address = request.getAddress();
+        this.addressDetail = request.getAddressDetail();
+        this.role = request.getRole();
+        this.farmName = request.getFarmName();
+        this.activityArea = request.getActivityArea();
+    }
+
+
+    // UserDetails 구현
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        // 해당 유저의 권한을 반환
+        return Set.of(new SimpleGrantedAuthority("ROLE_"+this.role));
+
+    }
+
+    @Override
+    public String getUsername() {
+        return this.getEmail(); // 여기는 id 반환임
+    }
+
+    // Future Work: 계정 만료 기간 설정
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
     }
 }
