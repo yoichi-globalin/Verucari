@@ -2,12 +2,21 @@ package com.vegecari.backend.dto.category;
 
 import lombok.Builder;
 import lombok.Getter;
+import com.vegecari.backend.domain.Category;
 
-/** 품목 한 줄 (화면 12 상품 등록의 품목 선택). GET /api/v1/categories */
 @Getter
 @Builder
 public class CategoryResponseDto {
 
-    private Long categoryId;
-    private String name; // 품목 이름
+    private Long categoryId; // 품목 id 값
+    private String name; //카테고리 네임
+
+    public static CategoryResponseDto from(Category category){
+
+        return  CategoryResponseDto.builder()
+                .categoryId(category.getId())
+                .name(category.getName())
+                .build();
+    }
+
 }
