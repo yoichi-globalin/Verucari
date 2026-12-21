@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 @Getter
 @NoArgsConstructor
-public class AddCartItemRequestDto {
+public class CartAddRequestDto {
 
     @NotNull(message = "상품 ID는 필수입니다")
     @Positive(message = "상품 ID는 1 이상이어야 합니다")
