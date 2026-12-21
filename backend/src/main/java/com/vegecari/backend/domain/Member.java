@@ -1,6 +1,7 @@
 package com.vegecari.backend.domain;
 
 import com.vegecari.backend.domain.enums.Role;
+import com.vegecari.backend.dto.MemberSignUpRequest;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -27,6 +28,7 @@ public class Member extends BaseTimeEntity implements UserDetails {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(updatable = false)
     private Long id;
 
     @Column(nullable = false, unique = true)
@@ -72,8 +74,21 @@ public class Member extends BaseTimeEntity implements UserDetails {
         this.activityArea = activityArea;
     }
 
-    // UserDetails 구현
+    // dto로 Member 만들기
+    public Member(MemberSignUpRequest request){
+        this.email = request.getEmail();
+        this.password = request.getPassword();
+        this.name = request.getName();
+        this.phone = request.getPhone();
+        this.address = request.getAddress();
+        this.addressDetail = request.getAddressDetail();
+        this.role = request.getRole();
+        this.farmName = request.getFarmName();
+        this.activityArea = request.getActivityArea();
+    }
 
+
+    // UserDetails 구현
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         // 해당 유저의 권한을 반환
