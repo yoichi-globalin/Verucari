@@ -13,6 +13,10 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import static org.springframework.boot.security.autoconfigure.web.servlet.PathRequest.toH2Console;
 
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.SecurityFilterChain;
+
 /**
  * 개발용 최소 보안 설정: 모든 요청을 로그인 없이 허용한다.
  * JWT 필터 · 막을 주소 · PasswordEncoder는 로그인 담당이 이 파일에 추가한다.

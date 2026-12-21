@@ -1,7 +1,9 @@
 package com.vegecari.backend.domain;
 
 import com.vegecari.backend.domain.enums.Role;
+
 import com.vegecari.backend.dto.MemberSignUpRequest;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -9,6 +11,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -19,6 +22,13 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /** 회원 (구매자 · 판매자 · 관리자). 판매자만 farmName · activityArea를 쓴다. */
 @Entity
@@ -73,7 +83,6 @@ public class Member extends BaseTimeEntity implements UserDetails {
         this.farmName = farmName;
         this.activityArea = activityArea;
     }
-
     // dto로 Member 만들기
     public Member(MemberSignUpRequest request){
         this.email = request.getEmail();
