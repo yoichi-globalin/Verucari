@@ -77,14 +77,14 @@ public class MemberApiTest {
 
         resultActions
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.email").value(email))
-                .andExpect(jsonPath("$.name").value(name))
-                .andExpect(jsonPath("$.role").value(role.name()))
-                .andExpect(jsonPath("$.phone").value(phone))
-                .andExpect(jsonPath("$.address").value(address))
-                .andExpect(jsonPath("$.addressDetail").value(addressDetail))
-                .andExpect(jsonPath("$.farmName").value(farmName))
-                .andExpect(jsonPath("$.activityArea").value(activityArea))
+                .andExpect(jsonPath("$.email").value(savedMember.getEmail()))
+                .andExpect(jsonPath("$.name").value(savedMember.getName()))
+                .andExpect(jsonPath("$.role").value(savedMember.getRole().name()))
+                .andExpect(jsonPath("$.phone").value(savedMember.getPhone()))
+                .andExpect(jsonPath("$.address").value(savedMember.getAddress()))
+                .andExpect(jsonPath("$.addressDetail").value(savedMember.getAddressDetail()))
+                .andExpect(jsonPath("$.farmName").value(savedMember.getFarmName()))
+                .andExpect(jsonPath("$.activityArea").value(savedMember.getActivityArea()))
                 .andExpect(jsonPath("$.password").doesNotExist());
     }
 }
