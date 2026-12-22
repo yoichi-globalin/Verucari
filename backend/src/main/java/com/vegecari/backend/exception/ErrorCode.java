@@ -24,6 +24,16 @@ public enum ErrorCode {
     AUTH_INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "メールアドレスまたはパスワードが正しくありません。"),
     MEMBER_EMAIL_DUPLICATED(HttpStatus.CONFLICT, "このメールアドレスはすでに登録されています。"),
 
+    // 장바구니
+    CART_OUT_OF_STOCK(
+            HttpStatus.CONFLICT,
+            "商品の在庫が不足しています。"
+    ),
+
+    CART_PRODUCT_UNAVAILABLE(
+            HttpStatus.CONFLICT,
+            "現在、この商品はカートに追加できません。"
+    ),
     // 주문
     ORDER_OUT_OF_STOCK(HttpStatus.CONFLICT, "在庫が不足しています。"), // 상품명 · 남은 수량은 message를 직접 넣어서 던진다
     ORDER_NOT_CANCELABLE(HttpStatus.CONFLICT, "発送準備に入った注文はキャンセルできません。"),
