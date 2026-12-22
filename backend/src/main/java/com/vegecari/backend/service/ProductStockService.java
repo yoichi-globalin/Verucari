@@ -6,6 +6,7 @@ import com.vegecari.backend.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.vegecari.backend.domain.Product;
 
 // 다른 서비스에서 주입받아 사용할 공통 서비스로 등록
 @Service
@@ -27,15 +28,12 @@ public class ProductStockService {
      * 재고가 0인 상품은 정상적으로 0을 반환한다.
      */
     public int getStock(Long productId) {
-
-        // 상품 ID의 필수값·양수 여부 검사
-        if (productId == null || productId < 1) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT);
-        }
-
-        // DB에서 재고를 조회하고, 상품이 없으면 공통 예외 발생
-        return productRepository.findStockByProductId(productId)
+        // JPA 기본 메서드로 상품 조회
+        Product product = productRepository.findById(productId)
                 .orElseThrow(() ->
                         new BusinessException(ErrorCode.NOT_FOUND));
+
+        // 조회한 상품의 재고 반환
+        return product.getStock();
     }
 }

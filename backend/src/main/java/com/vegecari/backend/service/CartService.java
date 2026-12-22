@@ -77,12 +77,12 @@ public class CartService {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
 
-        // 같은 회원의 장바구니 변경 요청이 동시에 처리되지 않도록 잠금 조회
-        Member member = memberRepository.findByIdForCartUpdate(memberId)
+        // 같은 회원의 장바구니 변경 요청을 순서대로 처리하기 위한 잠금 조회
+        Member member = memberRepository.findWithLockById(memberId)
                 .orElseThrow(() ->
                         new BusinessException(ErrorCode.UNAUTHORIZED));
 
-        // 장바구니는 구매자와 판매자만 이용 가능
+        // 조회한 회원의 역할 확인: 구매자와 판매자만 이용 가능
         if (member.getRole() != Role.USER
                 && member.getRole() != Role.SELLER) {
             throw new BusinessException(ErrorCode.FORBIDDEN);
@@ -259,7 +259,7 @@ public class CartService {
         }
 
         // 같은 회원의 장바구니 변경 요청을 순서대로 처리
-        Member member = memberRepository.findByIdForCartUpdate(memberId)
+        Member member = memberRepository.findWithLockById(memberId)
                 .orElseThrow(() ->
                         new BusinessException(ErrorCode.UNAUTHORIZED));
 
@@ -320,7 +320,7 @@ public class CartService {
         }
 
         // 같은 회원의 장바구니 변경 요청을 순서대로 처리
-        Member member = memberRepository.findByIdForCartUpdate(memberId)
+        Member member = memberRepository.findWithLockById(memberId)
                 .orElseThrow(() ->
                         new BusinessException(ErrorCode.UNAUTHORIZED));
 
