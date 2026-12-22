@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * 화면 12 상품 등록 요청. POST /api/v1/products (multipart)의 request 파트(JSON).
- * 사진은 images 파트로 따로 받음
+ * 사진은 images 파트로 따로 받음 (1~5장, 서비스에서 검사)
  */
 @Getter
 @NoArgsConstructor
@@ -36,17 +36,17 @@ public class ProductAddRequestDto {
     @NotNull(message = "収穫日を選択してください。") // 수확일 선택
     private HarvestTiming harvest; // 저장할 때 harvest_date(날짜)로 바꿈
 
-    @NotNull(message = "重さを入力してください。") // 무게 입력
+    @NotNull(message = "重さを入力してください。") // 중량 입력
     @Min(value = 1, message = "重さは1g以上で入力してください。")
-    private Integer weightGram; // 입력이 없을 경우 검사를 위해 Integer
+    private Integer weightGram; // 한 팩 중량 (g). 입력이 없을 경우 검사를 위해 Integer
 
     @NotNull(message = "価格を入力してください。") // 가격 입력
     @Min(value = 1, message = "価格は1円以上で入力してください。")
-    private Integer basePrice; // 입력이 없을 경우 검사를 위해 Integer
+    private Integer basePrice; // 판매자가 정한 가격 (円). 입력이 없을 경우 검사를 위해 Integer
 
     @NotNull(message = "在庫を入力してください。") // 재고 입력
     @Min(value = 1, message = "在庫は1点以上で入力してください。")
-    private Integer stock; // 입력이 없을 경우 검사를 위해 Integer
+    private Integer stock; // 재고 (팩 수). 입력이 없을 경우 검사를 위해 Integer
 
     @NotNull(message = "自動値下げの使用有無を選択してください。") // 자동 할인 여부 선택
     private Boolean autoDiscount; // 수확일과 현재 날짜 차이에 따라 할인율 변동
@@ -55,9 +55,9 @@ public class ProductAddRequestDto {
     private String description; // 선택 입력, null 가능
 
     /**
-     * 요청 값 + 서비스에서 준비한 값으로 Product 엔티티를 만든다.
-     * harvestDate는 서비스에서 harvest(TODAY 등)를 JST 날짜로 바꿔서 넘긴다 (AFTER_ORDER면 null).
-     * 사유(ProductReason) · 사진(ProductImage)은 Product를 저장한 뒤 서비스에서 따로 만든다.
+     * 요청 값 + 서비스에서 준비한 값으로 Product 엔티티를 만듦
+     * harvestDate는 서비스에서 harvest(TODAY 등)를 일본 시간 기준 날짜로 바꿔서 넘김 (AFTER_ORDER면 null)
+     * 사유(ProductReason) · 사진(ProductImage)은 Product 저장 후 서비스에서 따로 만듦
      */
     public Product toEntity(Member seller, Category category, LocalDate harvestDate) {
         return Product.builder()

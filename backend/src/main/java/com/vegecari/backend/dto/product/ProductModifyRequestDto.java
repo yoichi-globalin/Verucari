@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 
 /**
  * 화면 12 상품 수정 요청. PATCH /api/v1/products/{productId} (multipart)의 request 파트(JSON).
- * 수확일은 수정하지 않는다. 사진은 keepImageUrls(남길 기존 사진) + images 파트(새 사진)를 합쳐 1~5장 (서비스에서 검사).
+ * 수확일은 수정하지 않음. 사진은 keepImageUrls(남길 기존 사진) + images 파트(새 사진)를 합쳐 1~5장 (서비스에서 검사)
  */
 @Getter
 @NoArgsConstructor
@@ -27,25 +27,25 @@ public class ProductModifyRequestDto {
     private String name;
 
     @NotEmpty(message = "規格外の理由を1つ以上選択してください。") // 규격외 이유 선택
-    private List<Reason> reasons;
+    private List<Reason> reasons; // 여러 개 선택
 
     @NotNull(message = "重さを入力してください。") // 중량 입력
     @Min(value = 1, message = "重さは1g以上で入力してください。")
-    private Integer weightGram;
+    private Integer weightGram; // 한 팩 중량 (g). 입력이 없을 경우 검사를 위해 Integer
 
     @NotNull(message = "価格を入力してください。") // 가격 입력
     @Min(value = 1, message = "価格は1円以上で入力してください。")
-    private Integer basePrice;
+    private Integer basePrice; // 판매자가 정한 가격 (円). 입력이 없을 경우 검사를 위해 Integer
 
-    @NotNull(message = "在庫を入力してください。") // 수량 입력
+    @NotNull(message = "在庫を入力してください。") // 재고 입력
     @Min(value = 0, message = "在庫は0点以上で入力してください。")
-    private Integer stock; // 수정할 때는 0(품절)도 허용
+    private Integer stock; // 재고 (팩 수). 수정할 때는 0(품절)도 허용
 
-    @NotNull(message = "自動値下げの使用有無を選択してください。") // 자동 할인 기능 여부
-    private Boolean autoDiscount;
+    @NotNull(message = "自動値下げの使用有無を選択してください。") // 자동 할인 여부 선택
+    private Boolean autoDiscount; // 수확일과 현재 날짜 차이에 따라 할인율 변동
 
     @Size(max = 300, message = "ひとことは300文字以内で入力してください。") // 상품 설명
-    private String description;
+    private String description; // 선택 입력, null 가능
 
     private List<String> keepImageUrls = new ArrayList<>(); // 남겨 둘 기존 사진 주소. 안 보내면 빈 목록
 }

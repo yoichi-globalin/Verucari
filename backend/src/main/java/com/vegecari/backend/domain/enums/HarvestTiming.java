@@ -4,5 +4,5 @@ package com.vegecari.backend.domain.enums;
 public enum HarvestTiming {
     TODAY,      // 오늘 수확
     YESTERDAY,  // 어제 수확
-    AFTER_ORDER // 주문 후 수확 harvest_date = null
+    AFTER_ORDER // 주문 후 수확 (harvest_date = null)
 }
