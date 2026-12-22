@@ -14,6 +14,9 @@ import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+//수량 검증 실패 시 사용할 공통 예외와 오류코드
+import com.vegecari.backend.exception.BusinessException;
+import com.vegecari.backend.exception.ErrorCode;
 
 /** 장바구니 한 줄. 같은 회원 · 같은 상품은 한 줄만 두고 수량을 더한다. */
 @Entity
@@ -44,4 +47,21 @@ public class CartItem extends BaseTimeEntity {
         this.product = product;
         this.quantity = quantity;
     }
+
+    /**
+     * 장바구니 항목의 수량을 전달받은 값으로 변경한다.
+     * 수량이 1 미만이면 잘못된 입력 예외를 발생시킨다.
+     */
+    public void changeQuantity(int quantity) {
+
+        if (quantity < 1) {
+            throw new BusinessException(
+                    ErrorCode.INVALID_INPUT,
+                    "수량은 1 이상이어야 합니다"
+            );
+        }
+
+        this.quantity = quantity;
+    }
+
 }
