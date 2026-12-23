@@ -179,7 +179,11 @@ npm run lint
 
 - `ORDERED`일 때만. 그 밖에는 `409 ORDER_NOT_CANCELABLE`. 취소하면 재고를 되돌린다 (분석서).
 
-`GET /api/v1/members/me/rescue` → `{ totalGram, monthGram, monthOrderCount }` — 「わたしが救った野菜」. 취소 주문은 빼고, 이번 달은 JST 기준. 주문 완료(08)와 마이페이지(09)에서 쓴다.
+`GET /api/v1/members/me/mypage` → `{ name, email, role, totalRescuedGram, monthRescuedGram, monthOrderCount }` — 회원 정보 + 「わたしが救った野菜」. 취소 주문은 빼고, 이번 달은 주문한 날 · JST 기준. 주문 완료(08)와 마이페이지(09)에서 쓴다.
+
+- 엑셀 API 명세서 기준 (2026-12-22 결정). 전에는 `GET /members/me/rescue` → `{ totalGram, monthGram, monthOrderCount }`였다.
+- `monthOrderCount`는 농가별로 나뉜 주문을 각각 1건으로 센다.
+- **프론트 코드는 아직 예전 주소 · 이름을 쓴다** (`api/orders.ts`, `api/types.ts`의 `RescueStats`, `mocks/handlers.ts`, `MyPage.tsx`, `OrderCompletePage.tsx`). 실제 서버와 연결할 때 맞춘다.
 
 - `rescuedGram` = Σ(weightGram × quantity). 분석서 API 목록에 없는 값이라 새로 필요하다.
 
