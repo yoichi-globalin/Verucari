@@ -115,9 +115,16 @@ npm run lint
 - 화면 설계서의 자동 할인 규칙(임시: 수확 2일 후 -10%, 3일 후 -20%)은 서버가 계산해서 `price`·`originalPrice`·`nextDiscountRate`에 반영한다고 가정했다.
 - 판매자가 자기 상품을 보면 구매 버튼이 막힌다(`sellerId === me.id`). 서버도 막아야 한다.
 
-`GET /api/v1/sellers/{sellerId}/reviews?page=0&size=5` → `Page<Review>` (최신순)
+`GET /api/v1/sellers/{sellerId}/reviews?page=0&size=5` → `Page<Review>` (최신순, 숨긴 리뷰 제외)
 
-`Review`: `{ id, memberId, memberName, rating(1~5), content, imageUrls[], createdAt }` — `memberName`은 서버가 가린 표시용 이름(예: `購入者 山田`).
+- `page` 0 이상, `size` 1~20 (기본 0 · 5). 범위 밖이면 `400 INVALID_INPUT`, 없는 회원 · 판매자가 아닌 회원이면 `404 NOT_FOUND`.
+- 페이지 모양은 공용 `PageResponseDto`: `{ content, totalElements, totalPages, number, size, last }`
+
+`Review` (백엔드 `ReviewResponseDto`): `{ reviewId, memberId, memberName, rating(1~5), content, imageUrls[], createdAt }`
+
+- `memberName`은 서버가 가린 표시용 이름: `購入者 山田 ＊＊＊` (성 + 별표 3개 고정, 공백 없는 이름은 `購入者 山＊＊＊`).
+- `imageUrls`는 사진이 없으면 빈 배열, `createdAt`은 ISO 8601 문자열.
+- 프론트 `types.ts`의 `Review.id`는 화면 연결 때 `reviewId`로 맞춘다.
 
 | 동작             | API                                                                                | 권한                                                |
 | ---------------- | ---------------------------------------------------------------------------------- | --------------------------------------------------- |
