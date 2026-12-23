@@ -1,14 +1,21 @@
 package com.vegecari.backend.service;
 
 import com.vegecari.backend.domain.Member;
+import com.vegecari.backend.domain.Order;
+import com.vegecari.backend.domain.OrderItem;
 import com.vegecari.backend.domain.Review;
 import com.vegecari.backend.domain.ReviewImage;
+import com.vegecari.backend.domain.enums.OrderStatus;
 import com.vegecari.backend.domain.enums.Role;
 import com.vegecari.backend.dto.common.PageResponseDto;
+import com.vegecari.backend.dto.review.ReviewAddRequestDto;
+import com.vegecari.backend.dto.review.ReviewAddResponseDto;
 import com.vegecari.backend.dto.review.ReviewResponseDto;
+import com.vegecari.backend.dto.review.ReviewTargetResponseDto;
 import com.vegecari.backend.exception.BusinessException;
 import com.vegecari.backend.exception.ErrorCode;
 import com.vegecari.backend.repository.MemberRepository;
+import com.vegecari.backend.repository.OrderItemRepository;
 import com.vegecari.backend.repository.ReviewImageRepository;
 import com.vegecari.backend.repository.ReviewRepository;
 import java.util.List;
@@ -19,6 +26,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 
@@ -37,6 +45,7 @@ public class ReviewService {
     private final MemberRepository memberRepository;           // 회원 테이블 창고
     private final ReviewRepository reviewRepository;           // 리뷰 테이블 창고
     private final ReviewImageRepository reviewImageRepository; // 리뷰 사진 테이블 창고
+    private final OrderItemRepository orderItemRepository;     // 주문 상품 테이블 창고 (화면 11)
 
     /**
      * 판매 농가 리뷰 목록
@@ -105,5 +114,86 @@ public class ReviewService {
                 .collect(Collectors.groupingBy(
                         image -> image.getReview().getId(),
                         Collectors.mapping(ReviewImage::getImageUrl, Collectors.toList())));
+    }
+
+    // ===== 화면 11 리뷰 작성 =====
+
+    /**
+     * 리뷰를 쓸 주문 상품 정보 (화면 11 위쪽)
+     * - 로그인하지 않았으면 UNAUTHORIZED(401)
+     * - 주문 상품이 없거나 내 주문이 아니면 NOT_FOUND(404)
+     * - 거래 완료(DELIVERED)가 아니면 REVIEW_NOT_ALLOWED(403)
+     */
+    public ReviewTargetResponseDto getReviewTarget(Long memberId, Long orderItemId) {
+        findLoginMember(memberId);
+        OrderItem orderItem = findMyDeliveredOrderItem(memberId, orderItemId);
+        Order order = orderItem.getOrder();
+
+        return ReviewTargetResponseDto.builder()
+                .orderItemId(orderItem.getId())
+                .productName(orderItem.getProductName()) // 주문 당시 상품명
+                .weightGram(orderItem.getWeightGram())
+                .farmName(order.getSeller().getFarmName())
+                .deliveredAt(order.getDeliveredAt())
+                .thumbnailUrl(null) // TODO(상품 사진 조회 연결 후): 대표 사진 주소 넣기
+                .build();
+    }
+
+    /**
+     * 리뷰 작성
+     * - 로그인하지 않았으면 UNAUTHORIZED(401)
+     * - 요청 내용(request 파트)이 없으면 INVALID_INPUT(400)
+     * - 사진이 같이 오면 INVALID_INPUT(400). 사진 저장은 S3 설정 후 다른 이슈에서 만든다
+     * - 주문 상품이 없거나 내 주문이 아니면 NOT_FOUND(404)
+     * - 거래 완료(DELIVERED)가 아니면 REVIEW_NOT_ALLOWED(403)
+     * - 이미 리뷰를 썼으면 REVIEW_ALREADY_EXISTS(409)
+     */
+    @Transactional // 저장을 하므로 클래스의 읽기 전용 설정을 이 메서드만 쓰기 가능으로 바꾼다
+    public ReviewAddResponseDto addReview(Long memberId, ReviewAddRequestDto request, List<MultipartFile> images) {
+        Member member = findLoginMember(memberId);
+
+        if (request == null) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+
+        // 빈 파일 파트는 사진이 없는 것으로 본다
+        boolean hasImage = images != null && images.stream().anyMatch(image -> !image.isEmpty());
+        if (hasImage) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT, "写真の投稿は現在ご利用いただけません。");
+        }
+
+        OrderItem orderItem = findMyDeliveredOrderItem(memberId, request.getOrderItemId());
+
+        // 주문 상품 1건당 리뷰 1번
+        if (reviewRepository.existsByOrderItem_Id(orderItem.getId())) {
+            throw new BusinessException(ErrorCode.REVIEW_ALREADY_EXISTS);
+        }
+
+        // 리뷰의 농가 = 그 주문의 판매 농가
+        Review review = reviewRepository.save(request.toEntity(member, orderItem, orderItem.getOrder().getSeller()));
+
+        return ReviewAddResponseDto.builder()
+                .reviewId(review.getId())
+                .build();
+    }
+
+    // 로그인한 회원 조회. 로그인 정보가 없거나 회원이 DB에 없으면 401
+    private Member findLoginMember(Long memberId) {
+        if (memberId == null) {
+            throw new BusinessException(ErrorCode.UNAUTHORIZED);
+        }
+        return memberRepository.findById(memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+    }
+
+    // 내 주문 상품이면서 거래 완료된 것만 돌려준다. 없거나 남의 주문이면 404, 거래 완료 전이면 403
+    private OrderItem findMyDeliveredOrderItem(Long memberId, Long orderItemId) {
+        OrderItem orderItem = orderItemRepository.findByIdAndOrder_Member_Id(orderItemId, memberId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+
+        if (orderItem.getOrder().getStatus() != OrderStatus.DELIVERED) {
+            throw new BusinessException(ErrorCode.REVIEW_NOT_ALLOWED);
+        }
+        return orderItem;
     }
 }

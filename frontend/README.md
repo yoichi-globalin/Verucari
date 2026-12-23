@@ -192,6 +192,12 @@ npm run lint
 
 ### 리뷰 작성 (화면 11)
 
+`GET /api/v1/order-items/{orderItemId}/review-target` → `200 { orderItemId, productName, weightGram, farmName, deliveredAt, thumbnailUrl | null }` — 화면 위쪽에 보여 줄 "리뷰를 쓸 주문 상품" 정보 (엑셀 API 명세서 기준, #27에서 추가)
+
+- 로그인한 회원의 주문 상품만. 없거나 남의 주문이면 `404 NOT_FOUND`, 주문이 `DELIVERED`가 아니면 `403 REVIEW_NOT_ALLOWED`, 로그인하지 않았으면 `401 UNAUTHORIZED`.
+- `thumbnailUrl`은 아직 항상 `null` (상품 사진 조회 연결 후 채운다). `deliveredAt`은 ISO 8601.
+- 프론트 코드는 아직 이 API를 부르지 않는다. 화면 연결 때 맞춘다.
+
 `POST /api/v1/reviews` — **multipart/form-data** → `201 { reviewId }`
 
 | 파트      | 내용                                                                                   |
@@ -208,6 +214,7 @@ public ResponseEntity<CreateReviewResponse> create(
 
 - 사진 업로드 API 형식이 분석서에 없어서 이 방식을 가정했다. 화면 12(출품)도 같은 방식으로 맞추면 프론트의 사진 고르기 부품을 그대로 쓴다. (다른 방식, 예: presigned URL로 정하면 알려 주세요)
 - 서버 검사 (분석서): 본인 주문 상품인지, 주문이 `DELIVERED`인지(아니면 `403 REVIEW_NOT_ALLOWED`), 이미 썼는지(`409 REVIEW_ALREADY_EXISTS`), 파일 종류·크기. 오류 message는 화면에 그대로 보여준다.
+- **백엔드 구현 상태 (#27)**: `request` 파트만 처리한다. **사진(`images`)이 같이 오면 `400 INVALID_INPUT`** — 사진 저장은 S3 설정 후 다른 이슈에서 만든다. 로그인하지 않았으면 `401 UNAUTHORIZED`, 주문 상품이 없거나 남의 주문이면 `404 NOT_FOUND`.
 - 작성 후 `GET /sellers/{sellerId}/reviews`의 `imageUrls`에 S3 주소가 들어오면 상세 화면 리뷰에 사진이 보인다. `memberName`은 화면 설계대로 「購入者 〇〇」 형식.
 - 화면에 수확·배송 완료 날짜 대신 주문 날짜를 보여준다(「12/2注文・取引完了」). 거래 완료 날짜를 보여주려면 `OrderDetail`에 `deliveredAt`이 필요하다.
 

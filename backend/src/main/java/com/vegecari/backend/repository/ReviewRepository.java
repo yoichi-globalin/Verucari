@@ -16,4 +16,7 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     */
     @EntityGraph(attributePaths = "member")
     Page<Review> findBySeller_IdAndVisibleTrueOrderByCreatedAtDescIdDesc(Long sellerId, Pageable pageable);
+
+    // 그 주문 상품에 리뷰가 이미 있는지 (화면 11: 주문 상품 1건당 1번만)
+    boolean existsByOrderItem_Id(Long orderItemId);
 }
