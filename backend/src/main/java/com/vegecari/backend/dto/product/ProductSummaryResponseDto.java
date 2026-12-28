@@ -21,9 +21,13 @@ public class ProductSummaryResponseDto {
     private int discountRate;
     private int price;
 
+    private String categoryName;
+    private String sellerName;
+
     public static ProductSummaryResponseDto from(Product product, LocalDate today){
 
         int rate = ProductPriceCalculator.discountRate(product, today);
+
 
         return ProductSummaryResponseDto.builder()
                 .productId(product.getId())
@@ -34,6 +38,8 @@ public class ProductSummaryResponseDto {
                 .price(ProductPriceCalculator.currentPrice(product, today))
                 .originalPrice(rate > 0 ? product.getBasePrice() : null)
                 .discountRate(rate)
+                .categoryName(product.getCategory().getName())
+                .sellerName(product.getSeller().getFarmName())
                 .build();
     }
     
