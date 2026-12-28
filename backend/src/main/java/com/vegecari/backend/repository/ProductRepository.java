@@ -2,18 +2,21 @@ package com.vegecari.backend.repository;
 
 import com.vegecari.backend.domain.Product;
 import com.vegecari.backend.domain.enums.ProductStatus;
-import com.vegecari.backend.dto.home.HomeResponseDto;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
+    // 오늘 수확한 채소: 수확일 = 오늘 + 판매 중 + 숨기지 않음, 새로 올린 순
     @EntityGraph(attributePaths = {"category", "seller"})
-    List<Product> findByHarvestDateAndStatusAndVisibleTrue(LocalDate harvestDate, ProductStatus status);
+    List<Product> findByHarvestDateAndStatusAndVisibleTrueOrderByIdDesc(LocalDate harvestDate, ProductStatus status);
 
-
+    // 할인 중인 채소: 자동 할인 ON + 수확일이 기준일 이전(그날 포함) + 판매 중 + 숨기지 않음
+    // 수확이 오래된 순(= 할인율이 높은 순), 같으면 새로 올린 순
+    @EntityGraph(attributePaths = {"category", "seller"})
+    List<Product> findByAutoDiscountTrueAndHarvestDateLessThanEqualAndStatusAndVisibleTrueOrderByHarvestDateAscIdDesc(
+            LocalDate harvestDate, ProductStatus status);
 }

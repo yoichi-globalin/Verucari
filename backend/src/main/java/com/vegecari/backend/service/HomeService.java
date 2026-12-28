@@ -1,34 +1,103 @@
 package com.vegecari.backend.service;
 
+import com.vegecari.backend.domain.Product;
+import com.vegecari.backend.domain.ProductImage;
+import com.vegecari.backend.domain.ProductReason;
+import com.vegecari.backend.domain.enums.OrderStatus;
 import com.vegecari.backend.domain.enums.ProductStatus;
+import com.vegecari.backend.domain.enums.Reason;
 import com.vegecari.backend.dto.home.HomeResponseDto;
 import com.vegecari.backend.dto.product.ProductSummaryResponseDto;
+import com.vegecari.backend.repository.OrderItemRepository;
+import com.vegecari.backend.repository.ProductImageRepository;
+import com.vegecari.backend.repository.ProductReasonRepository;
 import com.vegecari.backend.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class HomeService {
 
+    private static final ZoneId JST = ZoneId.of("Asia/Tokyo");
+
     private final ProductRepository productRepository;
+    private final ProductReasonRepository productReasonRepository;
+    private final ProductImageRepository productImageRepository;
+    private final OrderItemRepository orderItemRepository;
 
-    public HomeResponseDto getHome() {
-        LocalDate today = LocalDate.now(ZoneId.of("Asia/Tokyo"));
+    // keyword가 있으면 두 목록 모두 상품명에 keyword가 들어간 것만 남긴다 (없으면 전부)
+    public HomeResponseDto getHome(String keyword) {
+        LocalDate today = LocalDate.now(JST);
 
-        List<ProductSummaryResponseDto> todayHarvestProducts = productRepository
-                .findByHarvestDateAndStatusAndVisibleTrue(today, ProductStatus.ON_SALE).stream()
-                .map(product -> ProductSummaryResponseDto.from(product, today))
-                .toList();
+        // 1. 오늘 수확한 채소
+        List<Product> todayHarvest = productRepository
+                .findByHarvestDateAndStatusAndVisibleTrueOrderByIdDesc(today, ProductStatus.ON_SALE);
+
+        // 2. 할인 중인 채소: 할인이 시작되는 날(수확 2일 후)이 지난 상품 = 수확일이 「오늘 - 2일」 이전
+        List<Product> discounted = productRepository
+                .findByAutoDiscountTrueAndHarvestDateLessThanEqualAndStatusAndVisibleTrueOrderByHarvestDateAscIdDesc(
+                        today.minusDays(ProductPriceCalculator.FIRST_DISCOUNT_DAYS), ProductStatus.ON_SALE);
 
         return HomeResponseDto.builder()
-                .todayHarvestProducts(todayHarvestProducts)
+                .rescuedMonthKg(rescuedMonthKg(today))
+                .todayHarvestProducts(toSummaries(filterByKeyword(todayHarvest, keyword), today))
+                .discountedProducts(toSummaries(filterByKeyword(discounted, keyword), today))
                 .build();
+    }
+
+    private List<Product> filterByKeyword(List<Product> products, String keyword) {
+        if (keyword == null || keyword.isBlank()) {
+            return products;
+        }
+        String word = keyword.strip();
+        return products.stream()
+                .filter(product -> product.getName().contains(word))
+                .toList();
+    }
+
+    // 상품 목록 → 카드 목록. 사유 · 사진은 상품 수와 상관없이 한 번씩만 조회한다 (N+1 방지)
+    private List<ProductSummaryResponseDto> toSummaries(List<Product> products, LocalDate today) {
+        if (products.isEmpty()) {
+            return List.of(); // 찾을 상품이 없으면 사유 · 사진 조회도 하지 않는다
+        }
+
+        // 상품 ID → 사유 목록  예) 1 → [BENT], 2 → [SMALL, COLOR]
+        Map<Long, List<Reason>> reasonsByProductId = productReasonRepository.findByProductIn(products).stream()
+                .collect(Collectors.groupingBy(
+                        productReason -> productReason.getProduct().getId(),
+                        Collectors.mapping(ProductReason::getReason, Collectors.toList())));
+
+        // 상품 ID → 대표 사진 주소. 사진이 여러 장이면 먼저 올린 것(first)을 남긴다
+        Map<Long, String> thumbnailByProductId = productImageRepository.findByProductInOrderByIdAsc(products).stream()
+                .collect(Collectors.toMap(
+                        image -> image.getProduct().getId(),
+                        ProductImage::getImageUrl,
+                        (first, second) -> first));
+
+        return products.stream()
+                .map(product -> ProductSummaryResponseDto.from(
+                        product,
+                        today,
+                        reasonsByProductId.getOrDefault(product.getId(), List.of()), // 사유가 없으면 빈 목록
+                        thumbnailByProductId.get(product.getId())))                   // 사진이 없으면 null
+                .toList();
+    }
+
+    // 이번 달(일본 시간) 1일 0시 ~ 다음 달 1일 0시 사이, 취소 빼고 주문된 채소의 총 kg
+    private double rescuedMonthKg(LocalDate today) {
+        LocalDateTime from = today.withDayOfMonth(1).atStartOfDay();
+        LocalDateTime to = from.plusMonths(1);
+        long gram = orderItemRepository.sumOrderedWeightGram(OrderStatus.CANCELED, from, to);
+        return gram / 100 / 10.0; // g → kg, 소수점 둘째 자리부터 버림 (2550g → 2.5kg). long 나눗셈이라 25.5 → 25
     }
 }

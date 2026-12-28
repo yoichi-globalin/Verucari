@@ -7,6 +7,9 @@ import java.time.temporal.ChronoUnit;
 
 public final class ProductPriceCalculator {
 
+    // 수확 후 며칠째부터 할인이 시작되는지. 할인 목록 조회(HomeService)도 이 값을 같이 쓴다
+    public static final int FIRST_DISCOUNT_DAYS = 2;
+
     private ProductPriceCalculator() {
 
     }
@@ -20,7 +23,7 @@ public final class ProductPriceCalculator {
         if (days >= 3) {  //할인율은 임시로 해둠 후에 수정 필요
             return 20;
         }
-        if (days == 2) {
+        if (days == FIRST_DISCOUNT_DAYS) {
             return 10;
         }
 
