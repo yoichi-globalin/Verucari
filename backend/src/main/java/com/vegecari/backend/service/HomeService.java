@@ -35,8 +35,7 @@ public class HomeService {
     private final ProductImageRepository productImageRepository;
     private final OrderItemRepository orderItemRepository;
 
-    // keyword가 있으면 두 목록 모두 상품명에 keyword가 들어간 것만 남긴다 (없으면 전부)
-    public HomeResponseDto getHome(String keyword) {
+    public HomeResponseDto getHome() {
         LocalDate today = LocalDate.now(JST);
 
         // 1. 오늘 수확한 채소
@@ -50,19 +49,9 @@ public class HomeService {
 
         return HomeResponseDto.builder()
                 .rescuedMonthKg(rescuedMonthKg(today))
-                .todayHarvestProducts(toSummaries(filterByKeyword(todayHarvest, keyword), today))
-                .discountedProducts(toSummaries(filterByKeyword(discounted, keyword), today))
+                .todayHarvestProducts(toSummaries(todayHarvest, today))
+                .discountedProducts(toSummaries(discounted, today))
                 .build();
-    }
-
-    private List<Product> filterByKeyword(List<Product> products, String keyword) {
-        if (keyword == null || keyword.isBlank()) {
-            return products;
-        }
-        String word = keyword.strip();
-        return products.stream()
-                .filter(product -> product.getName().contains(word))
-                .toList();
     }
 
     // 상품 목록 → 카드 목록. 사유 · 사진은 상품 수와 상관없이 한 번씩만 조회한다 (N+1 방지)

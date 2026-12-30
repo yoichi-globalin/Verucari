@@ -126,15 +126,6 @@ class HomeApiTest {
                 .andExpect(jsonPath("$.discountedProducts[1].reasons").value(contains("SMALL", "COLOR")));
     }
 
-    @Test
-    @DisplayName("keyword: 상품명에 keyword가 들어간 상품만 남는다")
-    void keyword() throws Exception {
-        mockMvc.perform(get(URL).param("keyword", "黄色"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.todayHarvestProducts").value(empty()))
-                .andExpect(jsonPath("$.discountedProducts[*].name").value(contains("先が黄色いきゅうり")));
-    }
-
     private Member member(String email, String name, Role role) {
         return Member.builder()
                 .email(email).password("test-password").name(name).phone("090-0000-0000")
