@@ -19,4 +19,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = {"category", "seller"})
     List<Product> findByAutoDiscountTrueAndHarvestDateLessThanEqualAndStatusAndVisibleTrueOrderByHarvestDateAscIdDesc(
             LocalDate harvestDate, ProductStatus status);
+
+    // 고정 할인 중인 채소: 고정 할인율 > 0 + 판매 중 + 숨기지 않음 (수확일과 상관없음)
+    @EntityGraph(attributePaths = {"category", "seller"})
+    List<Product> findByFixedDiscountRateGreaterThanAndStatusAndVisibleTrue(int fixedDiscountRate, ProductStatus status);
 }

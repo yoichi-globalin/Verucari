@@ -15,6 +15,11 @@ public final class ProductPriceCalculator {
     }
 
     public static int discountRate(Product product, LocalDate today) {
+        // 판매자가 고정 할인을 정했으면 날짜와 상관없이 그 값만 쓴다 (자동 할인은 무시)
+        if (product.getFixedDiscountRate() > 0) {
+            return product.getFixedDiscountRate();
+        }
+
         if (!product.isAutoDiscount() || product.getHarvestDate() == null) {
             return 0;
         }

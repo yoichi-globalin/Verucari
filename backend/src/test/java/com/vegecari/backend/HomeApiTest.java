@@ -64,6 +64,7 @@ class HomeApiTest {
     //  - 小さめきゅうり     3일 전, 400円 → 20% 320円 → 할인 목록 (첫 번째, 수확이 더 오래돼서)
     //  - 割引なしきゅうり    3일 전, 자동 할인 OFF      → 어디에도 안 나옴
     //  - 隠したきゅうり     오늘 수확, 관리자가 숨김    → 어디에도 안 나옴
+    //  - 固定割引きゅうり    주문 후 수확, 고정 15%, 500円 → 425円 → 할인 목록 (두 번째)
     // 주문: 이번 달 曲がりきゅうり 1kg × 2 + 先が黄色いきゅうり 0.55kg × 1 = 2.55kg → 버림해서 2.5kg
     //       (반올림이면 2.6kg이 돼서 버림이 맞는지 확인할 수 있다), 취소 주문(1kg × 3)은 빼고 셈
     @BeforeEach
@@ -80,6 +81,11 @@ class HomeApiTest {
         Product hidden = product(seller, category, "隠したきゅうり", 1000, 300, today, true);
         ReflectionTestUtils.setField(hidden, "visible", false); // 숨김 메서드가 아직 없어서 직접 바꿈
         productRepository.save(hidden);
+        productRepository.save(Product.builder()                  // 주문 후 수확 + 고정 15% → 500円이 425円
+                .seller(seller).category(category).name("固定割引きゅうり")
+                .weightGram(1000).basePrice(500).stock(10)
+                .harvestDate(null).autoDiscount(false).fixedDiscountRate(15)
+                .build());
 
         productReasonRepository.save(ProductReason.builder().product(bent).reason(Reason.BENT).build());
         productReasonRepository.save(ProductReason.builder().product(yellow).reason(Reason.SMALL).build());
@@ -114,16 +120,20 @@ class HomeApiTest {
                 .andExpect(jsonPath("$.todayHarvestProducts[0].reasons").value(contains("BENT")))
                 .andExpect(jsonPath("$.todayHarvestProducts[0].thumbnailUrl").value("https://example.com/bent-1.jpg"))
 
-                // 할인 중: 자동 할인 OFF는 빠지고, 할인율 높은 순 (20% → 10%)
-                .andExpect(jsonPath("$.discountedProducts[*].name").value(contains("小さめきゅうり", "先が黄色いきゅうり")))
+                // 할인 중: 자동 할인 OFF는 빠지고, 고정 할인은 들어오고, 할인율 높은 순 (20% → 15% → 10%)
+                .andExpect(jsonPath("$.discountedProducts[*].name")
+                        .value(contains("小さめきゅうり", "固定割引きゅうり", "先が黄色いきゅうり")))
                 .andExpect(jsonPath("$.discountedProducts[0].discountRate").value(20))
                 .andExpect(jsonPath("$.discountedProducts[0].price").value(320))
                 .andExpect(jsonPath("$.discountedProducts[0].originalPrice").value(400))
                 .andExpect(jsonPath("$.discountedProducts[0].reasons").value(empty()))          // 사유 없으면 빈 목록
                 .andExpect(jsonPath("$.discountedProducts[0].thumbnailUrl").value(nullValue())) // 사진 없으면 null
-                .andExpect(jsonPath("$.discountedProducts[1].discountRate").value(10))
-                .andExpect(jsonPath("$.discountedProducts[1].price").value(216))
-                .andExpect(jsonPath("$.discountedProducts[1].reasons").value(contains("SMALL", "COLOR")));
+                .andExpect(jsonPath("$.discountedProducts[1].discountRate").value(15))
+                .andExpect(jsonPath("$.discountedProducts[1].price").value(425))
+                .andExpect(jsonPath("$.discountedProducts[1].originalPrice").value(500))
+                .andExpect(jsonPath("$.discountedProducts[2].discountRate").value(10))
+                .andExpect(jsonPath("$.discountedProducts[2].price").value(216))
+                .andExpect(jsonPath("$.discountedProducts[2].reasons").value(contains("SMALL", "COLOR")));
     }
 
     private Member member(String email, String name, Role role) {

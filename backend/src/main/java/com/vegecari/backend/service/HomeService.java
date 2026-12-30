@@ -19,9 +19,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -42,10 +44,22 @@ public class HomeService {
         List<Product> todayHarvest = productRepository
                 .findByHarvestDateAndStatusAndVisibleTrueOrderByIdDesc(today, ProductStatus.ON_SALE);
 
-        // 2. 할인 중인 채소: 할인이 시작되는 날(수확 2일 후)이 지난 상품 = 수확일이 「오늘 - 2일」 이전
-        List<Product> discounted = productRepository
+        // 2. 할인 중인 채소 = 자동 할인 중 + 고정 할인 중
+        //  자동: 할인이 시작되는 날(수확 2일 후)이 지난 상품 = 수확일이 「오늘 - 2일」 이전
+        List<Product> autoDiscounted = productRepository
                 .findByAutoDiscountTrueAndHarvestDateLessThanEqualAndStatusAndVisibleTrueOrderByHarvestDateAscIdDesc(
                         today.minusDays(ProductPriceCalculator.FIRST_DISCOUNT_DAYS), ProductStatus.ON_SALE);
+        //  고정: 고정 할인율이 0보다 큰 상품
+        List<Product> fixedDiscounted = productRepository
+                .findByFixedDiscountRateGreaterThanAndStatusAndVisibleTrue(0, ProductStatus.ON_SALE);
+        //  두 목록을 합치고 → 겹치는 상품은 하나만 → 할인율 높은 순, 같으면 새로 올린 순
+        List<Product> discounted = Stream.concat(autoDiscounted.stream(), fixedDiscounted.stream())
+                .distinct() // 같은 상품은 같은 객체라서 하나만 남는다 (자동 ON + 고정 할인인 상품)
+                .sorted(Comparator
+                        .comparingInt((Product product) -> ProductPriceCalculator.discountRate(product, today))
+                        .reversed()
+                        .thenComparing(Product::getId, Comparator.reverseOrder()))
+                .toList();
 
         return HomeResponseDto.builder()
                 .rescuedMonthKg(rescuedMonthKg(today))

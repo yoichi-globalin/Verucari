@@ -57,6 +57,9 @@ public class Product extends BaseTimeEntity {
     @Column(nullable = false)
     private boolean autoDiscount; // 자동 할인 사용
 
+    @Column(nullable = false)
+    private int fixedDiscountRate; // 고정 할인율 (%). 0 = 없음, 0보다 크면 자동 할인 대신 이 값만 적용
+
     @Column(length = 300)
     private String description; // 설명, null 가능
 
@@ -70,7 +73,7 @@ public class Product extends BaseTimeEntity {
 
     @Builder
     private Product(Member seller, Category category, String name, int weightGram, int basePrice, int stock,
-                    LocalDate harvestDate, boolean autoDiscount, String description) {
+                    LocalDate harvestDate, boolean autoDiscount, int fixedDiscountRate, String description) {
         this.seller = seller;
         this.category = category;
         this.name = name;
@@ -79,6 +82,7 @@ public class Product extends BaseTimeEntity {
         this.stock = stock;
         this.harvestDate = harvestDate;
         this.autoDiscount = autoDiscount;
+        this.fixedDiscountRate = fixedDiscountRate; // 빌더에서 안 넣으면 0 (할인 없음)
         this.description = description;
         this.status = ProductStatus.ON_SALE; // 처음 출품하면 판매 중
         this.visible = true;                 // 처음에는 보이게
