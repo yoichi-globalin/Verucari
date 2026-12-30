@@ -97,7 +97,12 @@ public class HomeService {
     private double rescuedMonthKg(LocalDate today) {
         LocalDateTime from = today.withDayOfMonth(1).atStartOfDay();
         LocalDateTime to = from.plusMonths(1);
-        long gram = orderItemRepository.sumOrderedWeightGram(OrderStatus.CANCELED, from, to);
+        long gram = orderItemRepository
+                .findByOrder_StatusNotAndOrder_CreatedAtGreaterThanEqualAndOrder_CreatedAtLessThan(
+                        OrderStatus.CANCELED, from, to)
+                .stream()
+                .mapToLong(item -> (long) item.getWeightGram() * item.getQuantity()) // 상품마다 중량 × 수량
+                .sum();                                                              // 전부 더하기
         return gram / 100 / 10.0; // g → kg, 소수점 둘째 자리부터 버림 (2550g → 2.5kg). long 나눗셈이라 25.5 → 25
     }
 }
