@@ -31,6 +31,13 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final ReviewRepository reviewRepository; // (#30 추가) 농가 평균 별점 · 리뷰 수
 
+    /**
+     * 상품 ID로 DB의 재고 수량을 조회한다.
+     *
+     * 잘못된 상품 ID이면 INVALID_INPUT,
+     * 상품이 존재하지 않으면 NOT_FOUND 예외를 발생시킨다.
+     * 재고가 0인 상품은 정상적으로 0을 반환한다.
+     */
     public int getStock(Long productId) {
         // JPA 기본 메서드로 상품 조회
         Product product = productRepository.findById(productId)
