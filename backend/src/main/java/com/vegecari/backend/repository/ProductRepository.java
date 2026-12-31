@@ -2,6 +2,7 @@ package com.vegecari.backend.repository;
 
 import com.vegecari.backend.domain.Product;
 import com.vegecari.backend.domain.enums.ProductStatus;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -9,6 +10,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
+
+    // (#30 추가) 상품 상세: 상품 + 판매 농가 + 품목을 한 번에 조회
+    @EntityGraph(attributePaths = {"seller", "category"})
+    Optional<Product> findWithSellerAndCategoryById(Long productId);
 
     // 오늘 수확한 채소: 수확일 = 오늘 + 판매 중 + 숨기지 않음, 새로 올린 순
     @EntityGraph(attributePaths = {"category", "seller"})
