@@ -102,18 +102,22 @@ npm run lint
 
 ### 상품 상세 (화면 05 / 05-A)
 
-`GET /api/v1/products/{productId}` → `ProductSummary` + 아래 항목. 없거나 숨김이면 `404`.
+`GET /api/v1/products/{productId}` → 아래 항목. 없는 상품 · 숨긴 상품 · 판매 중지 상품은 `404 NOT_FOUND`, id가 숫자가 아니면 `400 INVALID_INPUT`. 로그인 없이 볼 수 있다.
+
+`{ productId, name, categoryName, weightGram, price, originalPrice | null, stock, harvestDate | null, reasons[], thumbnailUrl | null, sellerName, sellerId, sellerArea, sellerRating | null, sellerReviewCount, description | null, imageUrls[], daysAfterHarvest | null, nextDiscountRate | null }`
 
 | 항목                                | 설명                                                                           |
 | ----------------------------------- | ------------------------------------------------------------------------------ |
-| `sellerId`, `sellerArea`            | 판매 농가 회원 id, 활동 지역                                                   |
-| `sellerRating`, `sellerReviewCount` | 농가 평균 별점(소수 1자리, 없으면 null), 리뷰 수                               |
-| `description`, `reasonDescription`  | 상품 설명, 규격 외 사유 설명                                                   |
-| `imageUrls`                         | S3 사진 1~5장, 순서대로                                                        |
+| `harvestDate`, `daysAfterHarvest`   | 수확일(YYYY-MM-DD), 수확 후 경과일(JST). 주문 후 수확이면 둘 다 null           |
+| `sellerName`                        | 농가 이름 (없으면 회원 이름)                                                   |
+| `sellerId`, `sellerArea`            | 판매 농가 회원 id(리뷰 목록 조회에 사용), 활동 지역                            |
+| `sellerRating`, `sellerReviewCount` | 농가 평균 별점(소수 1자리, 리뷰 없으면 null), 리뷰 수. 숨긴 리뷰 제외          |
+| `imageUrls`, `thumbnailUrl`         | 사진 1~5장 저장 순서, 대표 사진 = 첫 번째                                      |
 | `nextDiscountRate`                  | 자동 할인: **내일** 적용될 할인율(%) 또는 null → 「明日は-20%になります」 안내 |
 
-- 화면 설계서의 자동 할인 규칙(임시: 수확 2일 후 -10%, 3일 후 -20%)은 서버가 계산해서 `price`·`originalPrice`·`nextDiscountRate`에 반영한다고 가정했다.
+- 자동 할인 규칙(임시: 수확 2일 후 -10%, 3일 후 -20%)은 서버가 계산해서 `price`·`originalPrice`·`nextDiscountRate`에 반영한다. 판매자가 고정 할인율을 정한 상품은 날짜와 상관없이 그 할인율이고 `nextDiscountRate`는 null. `originalPrice`는 할인 중일 때만 값이 있다.
 - 판매자가 자기 상품을 보면 구매 버튼이 막힌다(`sellerId === me.id`). 서버도 막아야 한다.
+- 프론트 `types.ts`의 `id`·`harvestedAt`은 화면 연결 단계에서 `productId`·`harvestDate`로 맞춘다.
 
 `GET /api/v1/sellers/{sellerId}/reviews?page=0&size=5` → `Page<Review>` (최신순, 숨긴 리뷰 제외)
 
@@ -186,7 +190,11 @@ npm run lint
 
 - `ORDERED`일 때만. 그 밖에는 `409 ORDER_NOT_CANCELABLE`. 취소하면 재고를 되돌린다 (분석서).
 
-`GET /api/v1/members/me/rescue` → `{ totalGram, monthGram, monthOrderCount }` — 「わたしが救った野菜」. 취소 주문은 빼고, 이번 달은 JST 기준. 주문 완료(08)와 마이페이지(09)에서 쓴다.
+`GET /api/v1/members/me/mypage` → `{ name, email, role, totalRescuedGram, monthRescuedGram, monthOrderCount }` — 회원 정보 + 「わたしが救った野菜」. 취소 주문은 빼고, 이번 달은 주문한 날 · JST 기준. 주문 완료(08)와 마이페이지(09)에서 쓴다.
+
+- 엑셀 API 명세서 기준 (2026-12-22 결정). 전에는 `GET /members/me/rescue` → `{ totalGram, monthGram, monthOrderCount }`였다.
+- `monthOrderCount`는 농가별로 나뉜 주문을 각각 1건으로 센다.
+- **프론트 코드는 아직 예전 주소 · 이름을 쓴다** (`api/orders.ts`, `api/types.ts`의 `RescueStats`, `mocks/handlers.ts`, `MyPage.tsx`, `OrderCompletePage.tsx`). 실제 서버와 연결할 때 맞춘다.
 
 - `rescuedGram` = Σ(weightGram × quantity). 분석서 API 목록에 없는 값이라 새로 필요하다.
 

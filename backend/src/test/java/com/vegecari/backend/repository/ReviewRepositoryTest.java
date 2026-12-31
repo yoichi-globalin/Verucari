@@ -1,6 +1,7 @@
 package com.vegecari.backend.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 
 import com.vegecari.backend.config.JpaConfig;
 import com.vegecari.backend.domain.Category;
@@ -114,6 +115,10 @@ class ReviewRepositoryTest {
                 //  - ReflectionTestUtils.setField(객체, "필드 이름", 값): private 필드도 강제로 값을 바꾸는 테스트 전용 도구
                 //  - 팀 공용 엔티티(Review, #10)를 고치지 않으려고 이 방법을 씀
                 ReflectionTestUtils.setField(review, "visible", false);
+                ReflectionTestUtils.setField(review, "rating", 1); // (#30) 숨긴 리뷰가 평균에 섞이면 값이 달라지게
+            }
+            if (i == 7) {
+                ReflectionTestUtils.setField(review, "rating", 4); // (#30) 평균 별점 확인용 (나머지는 5)
             }
             reviews.add(reviewRepository.save(review));
         }
@@ -185,6 +190,26 @@ class ReviewRepositoryTest {
 
         assertThat(images).extracting(ReviewImage::getImageUrl)
                 .containsExactly("https://example.com/r7-1.jpg", "https://example.com/r7-2.jpg");
+    }
+
+    // (#30) 확인 5: 농가 평균 별점 · 리뷰 수 — 숨긴 6번(별점 1)은 빼고 계산
+    //  - 보이는 리뷰 6개: 1~5번 별점 5, 7번 별점 4 → (5×5 + 4) / 6 = 4.833...
+    //  - 숨긴 리뷰까지 넣으면 (29 + 1) / 7 = 4.28... 이 나와서 틀린 걸 알 수 있음
+    @Test
+    @DisplayName("농가 평균 별점 · 리뷰 수: 숨긴 리뷰 제외")
+    void sellerRatingAndCount() {
+        assertThat(reviewRepository.findAverageRatingBySellerId(seller.getId())).isCloseTo(29 / 6.0, within(0.0001));
+        assertThat(reviewRepository.countBySeller_IdAndVisibleTrue(seller.getId())).isEqualTo(6);
+    }
+
+    // (#30) 확인 6: 리뷰가 없으면 평균은 null, 개수는 0
+    @Test
+    @DisplayName("리뷰가 없는 회원: 평균 null, 개수 0")
+    void noReviews() {
+        Long noReviewId = memberRepository.save(member("none@example.com", "伊藤 三郎", Role.SELLER)).getId();
+
+        assertThat(reviewRepository.findAverageRatingBySellerId(noReviewId)).isNull();
+        assertThat(reviewRepository.countBySeller_IdAndVisibleTrue(noReviewId)).isZero();
     }
 
     // ===== 테스트 데이터 만들기 =====
