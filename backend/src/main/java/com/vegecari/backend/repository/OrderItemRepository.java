@@ -1,6 +1,7 @@
 package com.vegecari.backend.repository;
 
 import com.vegecari.backend.domain.OrderItem;
+import java.util.Optional;
 import com.vegecari.backend.domain.enums.OrderStatus;
 import java.util.List;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -11,6 +12,9 @@ import java.util.List;
 
 public interface OrderItemRepository extends JpaRepository<OrderItem, Long> {
 
+    // 주문 상품 ID와 주문한 회원 ID가 모두 일치하는 주문 상품을 주문 · 판매 농가와 함께 조회 (화면 11 리뷰)
+    @EntityGraph(attributePaths = {"order", "order.seller"})
+    Optional<OrderItem> findByIdAndOrder_Member_Id(Long orderItemId, Long memberId);
     // 해당 회원의 주문 상품 중, 주문 상태가 status가 아닌 것을 주문과 함께 조회 (화면 09 구한 채소 계산)
     @EntityGraph(attributePaths = {"order"})
     List<OrderItem> findAllByOrder_Member_IdAndOrder_StatusNot(Long memberId, OrderStatus status);
