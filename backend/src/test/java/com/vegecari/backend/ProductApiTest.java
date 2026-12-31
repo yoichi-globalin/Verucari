@@ -1,5 +1,6 @@
 package com.vegecari.backend;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -11,14 +12,19 @@ import com.vegecari.backend.domain.Member;
 import com.vegecari.backend.domain.Order;
 import com.vegecari.backend.domain.OrderItem;
 import com.vegecari.backend.domain.Product;
+import com.vegecari.backend.domain.ProductImage;
+import com.vegecari.backend.domain.ProductReason;
 import com.vegecari.backend.domain.Review;
 import com.vegecari.backend.domain.enums.ProductStatus;
+import com.vegecari.backend.domain.enums.Reason;
 import com.vegecari.backend.domain.enums.Role;
 import com.vegecari.backend.domain.enums.TradeType;
 import com.vegecari.backend.repository.CategoryRepository;
 import com.vegecari.backend.repository.MemberRepository;
 import com.vegecari.backend.repository.OrderItemRepository;
 import com.vegecari.backend.repository.OrderRepository;
+import com.vegecari.backend.repository.ProductImageRepository;
+import com.vegecari.backend.repository.ProductReasonRepository;
 import com.vegecari.backend.repository.ProductRepository;
 import com.vegecari.backend.repository.ReviewRepository;
 import java.time.LocalDate;
@@ -52,12 +58,15 @@ class ProductApiTest {
     @Autowired private OrderRepository orderRepository;
     @Autowired private OrderItemRepository orderItemRepository;
     @Autowired private ReviewRepository reviewRepository;
+    @Autowired private ProductImageRepository productImageRepository;
+    @Autowired private ProductReasonRepository productReasonRepository;
 
     private Member seller;
     private Product product;              // 정상 상품 (2일 전 수확, 리뷰 있는 농가)
     private Product orderHarvestProduct;  // 주문 후 수확, 리뷰 없는 농가
     private Product hiddenProduct;        // 관리자가 숨긴 상품
     private Product stoppedProduct;       // 판매 중지 상품
+    private Product fixedDiscountProduct; // 고정 할인 30%
 
     @BeforeEach
     void setUp() {
@@ -73,6 +82,14 @@ class ProductApiTest {
         ReflectionTestUtils.setField(hiddenProduct, "visible", false); // 숨김 메서드는 05-A에서 추가 예정
         stoppedProduct = productRepository.save(product(seller, category, today));
         ReflectionTestUtils.setField(stoppedProduct, "status", ProductStatus.STOPPED); // 판매 중지 메서드는 화면 13에서
+        fixedDiscountProduct = productRepository.save(product(seller, category, today));
+        ReflectionTestUtils.setField(fixedDiscountProduct, "fixedDiscountRate", 30); // 고정 할인 30%
+
+        // 정상 상품의 사진 2장 · 규격외 사유 2개
+        productImageRepository.save(ProductImage.builder().product(product).imageUrl("https://example.com/p-1.jpg").build());
+        productImageRepository.save(ProductImage.builder().product(product).imageUrl("https://example.com/p-2.jpg").build());
+        productReasonRepository.save(ProductReason.builder().product(product).reason(Reason.BENT).build());
+        productReasonRepository.save(ProductReason.builder().product(product).reason(Reason.SCAR).build());
 
         // 농가 리뷰 3개: 별점 4 · 5, 숨긴 리뷰 1 → 평균 4.5, 개수 2
         Order order = orderRepository.save(order(buyer, seller));
@@ -90,7 +107,7 @@ class ProductApiTest {
     }
 
     @Test
-    @DisplayName("정상 상품: 상품 · 농가 정보, 평균 별점(숨김 제외), 임시 가격, 수확 후 경과일")
+    @DisplayName("정상 상품: 상품 · 농가 정보, 평균 별점(숨김 제외), 자동 할인 가격, 사진 · 사유")
     void detail() throws Exception {
         mockMvc.perform(get(URL, product.getId()))
                 .andExpect(status().isOk())
@@ -106,17 +123,27 @@ class ProductApiTest {
                 .andExpect(jsonPath("$.sellerArea").value("千葉県"))
                 .andExpect(jsonPath("$.sellerRating").value(4.5))
                 .andExpect(jsonPath("$.sellerReviewCount").value(2))
-                // 임시 가격 (자동 할인 미적용)
-                .andExpect(jsonPath("$.price").value(300))
-                .andExpect(jsonPath("$.originalPrice").value(nullValue()))
-                .andExpect(jsonPath("$.nextDiscountRate").value(nullValue()))
+                // 자동 할인: 수확 2일 후 -10% (300 → 270), 내일(3일 후)은 -20%
+                .andExpect(jsonPath("$.price").value(270))
+                .andExpect(jsonPath("$.originalPrice").value(300))
+                .andExpect(jsonPath("$.nextDiscountRate").value(20))
                 // 수확일 · 경과일
                 .andExpect(jsonPath("$.harvestDate").isString()) // "YYYY-MM-DD"
                 .andExpect(jsonPath("$.daysAfterHarvest").value(2))
-                // 사진 · 사유는 #20 머지 후 연결 (지금은 빈 목록)
-                .andExpect(jsonPath("$.imageUrls").value(empty()))
-                .andExpect(jsonPath("$.reasons").value(empty()))
-                .andExpect(jsonPath("$.thumbnailUrl").value(nullValue()));
+                // 사진 · 사유 (등록 순), 대표 사진 = 첫 번째
+                .andExpect(jsonPath("$.imageUrls").value(contains("https://example.com/p-1.jpg", "https://example.com/p-2.jpg")))
+                .andExpect(jsonPath("$.thumbnailUrl").value("https://example.com/p-1.jpg"))
+                .andExpect(jsonPath("$.reasons").value(contains("BENT", "SCAR")));
+    }
+
+    @Test
+    @DisplayName("고정 할인: 수확일과 상관없이 고정 할인율, 내일 할인 안내 없음")
+    void fixedDiscount() throws Exception {
+        mockMvc.perform(get(URL, fixedDiscountProduct.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.price").value(210)) // 300 × 0.7
+                .andExpect(jsonPath("$.originalPrice").value(300))
+                .andExpect(jsonPath("$.nextDiscountRate").value(nullValue()));
     }
 
     @Test
@@ -127,7 +154,14 @@ class ProductApiTest {
                 .andExpect(jsonPath("$.harvestDate").value(nullValue()))
                 .andExpect(jsonPath("$.daysAfterHarvest").value(nullValue()))
                 .andExpect(jsonPath("$.sellerRating").value(nullValue()))
-                .andExpect(jsonPath("$.sellerReviewCount").value(0));
+                .andExpect(jsonPath("$.sellerReviewCount").value(0))
+                // 할인 없음 (주문 후 수확은 자동 할인 대상 아님), 사진 · 사유 없음
+                .andExpect(jsonPath("$.price").value(300))
+                .andExpect(jsonPath("$.originalPrice").value(nullValue()))
+                .andExpect(jsonPath("$.nextDiscountRate").value(nullValue()))
+                .andExpect(jsonPath("$.imageUrls").value(empty()))
+                .andExpect(jsonPath("$.thumbnailUrl").value(nullValue()))
+                .andExpect(jsonPath("$.reasons").value(empty()));
     }
 
     @Test

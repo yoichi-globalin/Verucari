@@ -1,15 +1,21 @@
 package com.vegecari.backend.service;
 
 import com.vegecari.backend.domain.Member;
+import com.vegecari.backend.domain.ProductImage;
+import com.vegecari.backend.domain.ProductReason;
 import com.vegecari.backend.domain.enums.ProductStatus;
+import com.vegecari.backend.domain.enums.Reason;
 import com.vegecari.backend.dto.product.ProductDetailResponseDto;
 import com.vegecari.backend.exception.BusinessException;
 import com.vegecari.backend.exception.ErrorCode;
+import com.vegecari.backend.repository.ProductImageRepository;
+import com.vegecari.backend.repository.ProductReasonRepository;
 import com.vegecari.backend.repository.ProductRepository;
 import com.vegecari.backend.repository.ReviewRepository;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -30,6 +36,8 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final ReviewRepository reviewRepository; // (#30 추가) 농가 평균 별점 · 리뷰 수
+    private final ProductImageRepository productImageRepository;   // (#30 추가) 상품 사진
+    private final ProductReasonRepository productReasonRepository; // (#30 추가) 규격외 사유
 
     /**
      * 상품 ID로 DB의 재고 수량을 조회한다.
@@ -51,8 +59,7 @@ public class ProductService {
     /*
      * (#30 추가) 상품 상세
      * - 없는 상품 · 숨긴 상품 · 판매 중지 상품은 NOT_FOUND (장바구니 #20과 같은 기준)
-     * - 가격은 자동 할인 전까지 기본 가격 그대로
-     * - 사진 · 규격외 사유는 #20 머지 후 연결 (지금은 빈 목록)
+     * - 가격 · 할인은 ProductPriceCalculator(#32)로 계산 (고정 할인이 있으면 고정 할인)
      */
     public ProductDetailResponseDto getProductDetail(Long productId) {
         // 상품 + 판매 농가 + 품목 한 번에 조회
@@ -69,24 +76,36 @@ public class ProductService {
         Double averageRating = reviewRepository.findAverageRatingBySellerId(seller.getId());
         long reviewCount = reviewRepository.countBySeller_IdAndVisibleTrue(seller.getId());
 
+        LocalDate today = LocalDate.now(JST);
+
         // 수확 후 경과일. 주문 후 수확이면 null
         Integer daysAfterHarvest = product.getHarvestDate() == null
                 ? null
-                : (int) ChronoUnit.DAYS.between(product.getHarvestDate(), LocalDate.now(JST));
+                : (int) ChronoUnit.DAYS.between(product.getHarvestDate(), today);
 
-        // TODO(#20 머지 후): 사진 조회 연결
-        List<String> imageUrls = List.of();
+        // 가격 · 할인율 (#32 ProductPriceCalculator 사용)
+        int todayRate = ProductPriceCalculator.discountRate(product, today);
+        int tomorrowRate = ProductPriceCalculator.discountRate(product, today.plusDays(1));
+
+        // 사진 (먼저 올린 순) · 규격외 사유 (#32 Repository 메서드 사용)
+        List<String> imageUrls = productImageRepository.findByProductInOrderByIdAsc(List.of(product)).stream()
+                .map(ProductImage::getImageUrl)
+                .toList();
+        List<Reason> reasons = productReasonRepository.findByProductIn(List.of(product)).stream()
+                .sorted(Comparator.comparing(ProductReason::getId)) // 등록 순
+                .map(ProductReason::getReason)
+                .toList();
 
         return ProductDetailResponseDto.builder()
                 .productId(product.getId())
                 .name(product.getName())
                 .categoryName(product.getCategory().getName())
                 .weightGram(product.getWeightGram())
-                .price(product.getBasePrice())  // 임시: 자동 할인 미적용
-                .originalPrice(null)            // 임시: 자동 할인 미적용
+                .price(ProductPriceCalculator.currentPrice(product, today))
+                .originalPrice(todayRate > 0 ? product.getBasePrice() : null) // 할인 중일 때만
                 .stock(product.getStock())
                 .harvestDate(product.getHarvestDate())
-                .reasons(List.of())             // TODO(#20 머지 후): 규격외 사유 연결
+                .reasons(reasons)
                 .thumbnailUrl(imageUrls.isEmpty() ? null : imageUrls.get(0)) // 첫 번째 사진
                 .sellerName(sellerName(seller))
                 .sellerId(seller.getId())
@@ -96,7 +115,7 @@ public class ProductService {
                 .description(product.getDescription())
                 .imageUrls(imageUrls)
                 .daysAfterHarvest(daysAfterHarvest)
-                .nextDiscountRate(null)         // 임시: 자동 할인 미적용
+                .nextDiscountRate(tomorrowRate > todayRate ? tomorrowRate : null) // 내일 더 내려갈 때만
                 .build();
     }
 

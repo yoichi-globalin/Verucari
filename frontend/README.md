@@ -115,7 +115,7 @@ npm run lint
 | `imageUrls`, `thumbnailUrl`         | 사진 1~5장 저장 순서, 대표 사진 = 첫 번째                                      |
 | `nextDiscountRate`                  | 자동 할인: **내일** 적용될 할인율(%) 또는 null → 「明日は-20%になります」 안내 |
 
-- 자동 할인 규칙(임시: 수확 2일 후 -10%, 3일 후 -20%)은 서버가 계산해서 `price`·`originalPrice`·`nextDiscountRate`에 반영한다. **자동 할인 구현 전까지는 `price` = 기본 가격, `originalPrice`·`nextDiscountRate` = null.**
+- 자동 할인 규칙(임시: 수확 2일 후 -10%, 3일 후 -20%)은 서버가 계산해서 `price`·`originalPrice`·`nextDiscountRate`에 반영한다. 판매자가 고정 할인율을 정한 상품은 날짜와 상관없이 그 할인율이고 `nextDiscountRate`는 null. `originalPrice`는 할인 중일 때만 값이 있다.
 - 판매자가 자기 상품을 보면 구매 버튼이 막힌다(`sellerId === me.id`). 서버도 막아야 한다.
 - 프론트 `types.ts`의 `id`·`harvestedAt`은 화면 연결 단계에서 `productId`·`harvestDate`로 맞춘다.
 
