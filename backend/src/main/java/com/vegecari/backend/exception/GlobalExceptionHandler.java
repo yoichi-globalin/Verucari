@@ -1,8 +1,10 @@
 package com.vegecari.backend.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -60,5 +62,12 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ErrorResponse> toResponse(ErrorCode code, String message) {
         return ResponseEntity.status(code.getStatus()).body(ErrorResponse.of(code, message));
+    }
+
+    /** 로그인 실패 등 인증 예외 (401) */
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleBadCredentials(BadCredentialsException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ErrorResponse.of(ErrorCode.UNAUTHORIZED, e.getMessage()));
     }
 }

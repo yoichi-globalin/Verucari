@@ -14,4 +14,4 @@ spring:
       enabled: true
 jwt:
   issuer: yoichi
-  secret_key:
+  secret_key: test_JWT_SECRET:replace-this-with-a-random-64-char-secret-key-for-hs256-signing

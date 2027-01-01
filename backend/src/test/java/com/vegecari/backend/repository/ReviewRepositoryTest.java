@@ -3,7 +3,6 @@ package com.vegecari.backend.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-import com.vegecari.backend.config.JpaConfig;
 import com.vegecari.backend.domain.Category;
 import com.vegecari.backend.domain.Member;
 import com.vegecari.backend.domain.Order;
@@ -67,7 +66,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 // @Import(JpaConfig.class)
 //  - JpaConfig(#10)에 있는 @EnableJpaAuditing을 켠다 = 저장할 때 createdAt · updatedAt을 자동으로 채움
 //  - 없으면 createdAt이 null → 컬럼이 NOT NULL이라 저장 실패, 그리고 최신순 정렬도 확인할 수 없음
-@Import(JpaConfig.class)
 class ReviewRepositoryTest {
 
     // @Autowired: Spring이 만들어 둔 객체를 이 필드에 자동으로 넣어 줌
